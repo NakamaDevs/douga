@@ -24,6 +24,7 @@ h1.top{top:112px}
 """
 CK = '<svg class="ck" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>'
 class Film:
+    css = CSS  # a style that extends this kit adds its own rules
     def __init__(s, name, pill, color, lang="en"):
         s.lang = lang
         s.name, s.pill, s.color, s.t, s.n, s.html, s.js, s.starts = name, pill, color, 0.0, 0, [], [], []
@@ -84,7 +85,7 @@ class Film:
         lit = "".join(f'lit({n},{D*n/(N+1):.2f},"{s.color}");' for n in range(1, N+1))
         body = f'''<!doctype html><html lang="{s.lang}"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1080"/><title>{s.name}</title>
 <script src="assets/gsap.min.js"></script>
-<style>{CSS}</style></head><body>
+<style>{s.css}</style></head><body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="{D}" data-width="1080" data-height="1080">
 <div id="ground"></div>
 {chr(10).join(s.html)}

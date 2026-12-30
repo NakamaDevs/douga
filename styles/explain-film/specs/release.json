@@ -1,0 +1,4 @@
+{"format":"release","name":"Shelf 2.0","message":"Three tickets, one release.","link":"example.com/shelf/2.0",
+"changes":[{"title":"Save from the phone","detail":"Use the Share button of any app.","tag":"new"},{"title":"No more copies","detail":"A second save moves the link to the top.","tag":"fixed"},{"title":"Search opens faster","detail":"Results show while you type.","tag":"better"}],
+"flows":[{"title":"The new way to save.","nodes":[{"id":"a","label":"Any app"},{"id":"b","label":"Share button"},{"id":"c","label":"Your list"}],"beats":[{"from":"a","to":"b","say":"Press Share."},{"from":"b","to":"c","say":"Select Shelf. The link is in your list."}]}],
+"result":["Less work.","More reading."],"end":"Ready to use today."}

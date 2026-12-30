@@ -1,6 +1,6 @@
 ---
 name: douga
-description: Make a short product video in a proven NakamaDevs style with HyperFrames. Use when a person asks for a release video, a product film, a demo video, or a video "like the Koba or Atode videos". Gives two styles (card-film and real-ui-film), the brief form, the fixed rules, and the review loop.
+description: Make a short product video in a proven NakamaDevs style with HyperFrames. Use when a person asks for a release video, a product film, a demo video, a changelog video, a video that explains a ticket or how a thing works, a release tracker page, or a video "like the Koba or Atode videos". Gives three styles (card-film, real-ui-film, and explain-film), the brief form, the fixed rules, and the review loop.
 license: MIT
 ---
 
@@ -25,6 +25,7 @@ timeline that the renderer can seek.
 |---|---|---|
 | `card-film` | The audience does not write code, and drawn cards with example data explain the benefit. Square. | `references/card-film.md` |
 | `real-ui-film` | The real interface must be on the screen, with a cursor and clicks. Wide and square. | `references/real-ui-film.md` |
+| `explain-film` | A changelog of many tickets, one ticket to understand, or how a thing works. Balls and sticks, made from JSON. Square. | `references/explain-film.md` |
 
 If the person gives no style, use `card-film` for a release with a benefit to
 explain, and `real-ui-film` when one action in the interface is the message.
@@ -54,7 +55,8 @@ repository. Send the table to the person when they asked to see it first.
 
 ## 4. Fixed rules
 
-- One idea for each video: the benefit. Not a list of changes. No code.
+- One idea for each video: the benefit. No code. Only the `release` format of
+  `explain-film` can show a list of changes.
 - One short sentence for each scene, in large type.
 - Each text stays on the screen 1.5 seconds or more.
 - The video is clear with no sound. Add no music unless the person asks.
