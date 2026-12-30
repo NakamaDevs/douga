@@ -5,6 +5,7 @@
 | Code, prompts, skill, documents | MIT | Yes | See `LICENSE`. |
 | Hanken Grotesk font | SIL Open Font License 1.1 | Yes, `fonts/hanken-grotesk/` | `OFL.txt` is beside the file. |
 | Inter fonts | SIL Open Font License 1.1 | Yes, `fonts/inter/` | `OFL.txt` is beside the files. |
+| Literata font | SIL Open Font License 1.1 | Yes, `fonts/literata/` | `OFL.txt` is beside the file. The Latin file of Google Fonts, version 40, downloaded on 2026-12-30. |
 | Atode captures and icon | MIT | Yes | Pictures of Atode with example data. |
 | HyperFrames 0.10.75 | Apache-2.0 | No, npm | Checked on 2026-12-30: `npm view hyperframes@0.10.75 license` gives `Apache-2.0`. |
 | GSAP 3.15.0 | Standard "No Charge" GSAP License | No, npm | Not open source. See below. |

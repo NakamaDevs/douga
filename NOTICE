@@ -12,6 +12,10 @@ Hanken Grotesk (fonts/hanken-grotesk/*.woff2)
   SIL Open Font License, Version 1.1. See fonts/hanken-grotesk/OFL.txt.
   Each page that pages/build.py makes contains a copy of this font.
 
+Literata (fonts/literata/*.woff2)
+  Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata).
+  SIL Open Font License, Version 1.1. See fonts/literata/OFL.txt.
+
 HyperFrames (npm package "hyperframes", not in this repository)
   Apache License 2.0. https://github.com/heygen-com/hyperframes
 

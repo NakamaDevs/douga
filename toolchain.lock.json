@@ -18,7 +18,8 @@
     "fonts/inter/Inter-Bold.ttf": "76121a34a606cc8a0e1ef5a47d2b9ba9678c41f5c852d63eb28f62069373bfad",
     "fonts/inter/Inter-Medium.ttf": "36a36ff7ac46dc2aeceac3a80a87a67e7b844b8fc936699259aac8fba9bcf734",
     "fonts/inter/Inter-Regular.ttf": "15b294b67f2f8bbc04d990023ef4aec66502b87dc9040d84abe5f896ccb693de",
-    "fonts/inter/Inter-SemiBold.ttf": "334bb2c51aeba5f566abac8d03a7e75ab3234d6926b52e92a85dc704129258b5"
+    "fonts/inter/Inter-SemiBold.ttf": "334bb2c51aeba5f566abac8d03a7e75ab3234d6926b52e92a85dc704129258b5",
+    "fonts/literata/Literata-latin.woff2": "33b49c485e21a38bbfe68de764cc5b329b82c74e6ae4dc0cd9ace5b349da25fe"
   },
   "reference_platform": {
     "os": "macOS 27.3",
