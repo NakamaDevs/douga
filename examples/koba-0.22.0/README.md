@@ -1,6 +1,7 @@
 # Koba 0.22.0
 
 A 29.5 second release film in the `card-film` style.
+Video: <https://www.youtube.com/watch?v=HaxSWWPl-q4>.
 
 | File | Purpose |
 |---|---|

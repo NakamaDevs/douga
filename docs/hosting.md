@@ -16,6 +16,12 @@ gh release download <tag> --dir references
 python3 eval/render_check.py --reference-dir references
 ```
 
+## Copies on YouTube
+
+YouTube holds a copy of each example video for viewing. The example pages
+link to them. The release assets stay the reference files for the render
+check, because YouTube encodes each video again.
+
 ## Why release assets
 
 Limits from GitHub Docs, read on 2026-12-30:

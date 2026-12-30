@@ -2,6 +2,7 @@
 
 A 34.5 second product film. It is the first film in the `card-film` style,
 and the other card films take their look from it.
+Video: <https://www.youtube.com/watch?v=_3hBkfwmzyU>.
 
 | File | Purpose |
 |---|---|

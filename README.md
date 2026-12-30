@@ -17,11 +17,11 @@ with examples that you can reproduce and a skill for coding agents.
 
 ## Examples
 
-| Example | Style | Size | Length |
-|---|---|---|---|
-| [atode-extension-0.17.0](examples/atode-extension-0.17.0) | real-ui-film | 1920x1080 and 1080x1080 | 19.5 s |
-| [koba-0.22.0](examples/koba-0.22.0) | card-film | 1080x1080 | 29.5 s |
-| [koba-0.20.1](examples/koba-0.20.1) | card-film | 1080x1080 | 34.5 s |
+| Example | Style | Size | Length | Video |
+|---|---|---|---|---|
+| [atode-extension-0.17.0](examples/atode-extension-0.17.0) | real-ui-film | 1920x1080 and 1080x1080 | 19.5 s | [YouTube](https://youtu.be/64buMAjbJwk) |
+| [koba-0.22.0](examples/koba-0.22.0) | card-film | 1080x1080 | 29.5 s | [YouTube](https://www.youtube.com/watch?v=HaxSWWPl-q4) |
+| [koba-0.20.1](examples/koba-0.20.1) | card-film | 1080x1080 | 34.5 s | [YouTube](https://www.youtube.com/watch?v=_3hBkfwmzyU) |
 
 The videos have no sound. The reference videos are release assets, not Git
 files. See [docs/hosting.md](docs/hosting.md).
