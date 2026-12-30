@@ -10,3 +10,10 @@ __pycache__/
 *.webm
 .DS_Store
 REPORT.md
+# voice and music: recordings and generated audio stay out of Git
+takes/
+voice/
+beats/
+**/music/*
+!**/music/plan.json
+!**/music/ledger.json

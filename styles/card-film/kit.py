@@ -24,12 +24,14 @@ h1.top{top:112px}
 """
 CK = '<svg class="ck" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>'
 class Film:
-    def __init__(s, name, pill, color, lang="en"):
+    def __init__(s, name, pill, color, lang="en", retime=None):
         s.lang = lang
+        s.retime = retime or {}  # scene id -> more seconds; the scene holds its last picture (see skills/douga-voice)
         s.name, s.pill, s.color, s.t, s.n, s.html, s.js, s.starts = name, pill, color, 0.0, 0, [], [], []
     def scene(s, dur, html, js, last=False):
         s.n += 1; i, T = s.n, round(s.t, 2)
         f = lambda x: x.replace("@", f"k{i}")
+        dur = round(dur + s.retime.get(f"s{i}", 0), 2)
         s.html.append(f'<section class="clip" id="s{i}" data-start="{T}" data-duration="{dur}" data-track-index="1"><div class="in" id="in{i}">{f(html)}</div></section>')
         s.js.append("{const T=%s;%s%s}" % (T, f(js), "" if last else f'out("#in{i}",T+{dur-.3:.2f});'))
         s.starts.append(T); s.t += dur

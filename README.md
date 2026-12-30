@@ -12,6 +12,10 @@ with examples that you can reproduce and a skill for coding agents.
 - **A skill.** [skills/douga](skills/douga/SKILL.md) tells an agent how to make a
   new video in one of the styles. It works in Claude Code, Codex, and other
   agents that read `SKILL.md` or `AGENTS.md`.
+- **Voice and music.** [skills/douga-voice](skills/douga-voice/SKILL.md) records
+  your voice line by line against the picture and places it.
+  [skills/douga-music](skills/douga-music/SKILL.md) adds music that follows the
+  scenes, from ElevenLabs or from a file. See [Voice and music](#voice-and-music).
 - **Two checks.** The render check proves that the source gives the reference
   video. The prompt check scores a video that an agent made from a prompt.
 
@@ -64,8 +68,38 @@ Give your agent the skill and a prompt in the form of an example `PROMPT.md`.
 The skill gives the work loop: brief, scenes, build, check, look at frames,
 render.
 
+## Voice and music
+
+Both tools write normal `<audio>` elements, so HyperFrames Studio can move and
+trim the clips. `DIR` is a project folder that holds `index.html`.
+
+```sh
+python3 tools/voice.py cues DIR      # the cue sheet: one line for each scene
+python3 tools/voice.py record DIR    # the recorder page, on this computer only
+python3 tools/voice.py fit DIR       # place the takes, print the offsets
+
+python3 tools/music.py plan DIR --style "warm" --style "light piano"
+python3 tools/music.py generate DIR  # dry run; --pay sends one paid request
+python3 tools/music.py place DIR path/to/music.mp3
+```
+
+To try it, make a copy of the card-film demo in `out/` (Git ignores it):
+
+```sh
+python3 styles/card-film/demo.py out/voice-try
+cp -R styles/card-film/demo/assets out/voice-try/assets
+python3 tools/voice.py record out/voice-try
+```
+
+- Recordings and generated audio stay out of Git (`takes/`, `voice/`, `music/`).
+- ElevenLabs is optional. Set `ELEVENLABS_API_KEY` in your shell. A generation
+  spends credits and runs only with `--pay`.
+- [docs/studio-loop.md](docs/studio-loop.md) gives the edit loop with Studio and
+  an agent.
+
 ## Licences
 
 The code and the prompts are MIT. The fonts, HyperFrames, and GSAP have their
-own licences. GSAP is not open source. See [NOTICE](NOTICE) and
+own licences. GSAP is not open source. Music from ElevenLabs has its own terms:
+do not put a generated file in a public repository. See [NOTICE](NOTICE) and
 [docs/licences.md](docs/licences.md).

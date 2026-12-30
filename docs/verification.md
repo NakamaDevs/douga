@@ -131,3 +131,77 @@ The same check on the reference source gives 1.000 for text, structure, and
 style, and 0.998 for key frames.
 
 This is one run with one model. It is not a benchmark result.
+
+## Voice and music
+
+Run on 2026-12-30 with HyperFrames 0.10.75, Chrome 159, FFmpeg 9.1, macOS 27.3.
+The project was a copy of the card-film demo outside the repository.
+
+### Unit tests
+
+`python3 -m unittest discover -s tests`: 30 tests, all pass. They cover the
+scene reader, the audio elements and manual edits, the cue sheet, the fit, the
+word check, the recorder server, the music plan, the beat report, and the
+ElevenLabs client against a local fake server (no key, an error reply, a rate
+limit, one request for one paid call, reuse of a file).
+
+### Recorder and fit, end to end
+
+Nine test takes came from a local macOS voice (`say`), with planned errors.
+Chrome got each take as its microphone (fake audio capture), and the keyboard
+drove the recorder page. Scripts: `tests/e2e/`.
+
+| Cue | Planned | The fit reported | Action |
+|---|---|---|---|
+| c1 | On time | offset +0.02 s | fits |
+| c2 | 0.22 s too long | overrun 0.22 s | speed 1.1x (cue set to `speed`) |
+| c3 | 0.29 s early | offset -0.29 s | fits |
+| c4 | 0.60 s late | offset +0.61 s | fits |
+| c5 | One wrong word | `progress -> process` | fits |
+| c8 | 0.37 s too long | overrun 0.37 s | `speed`: refused, needs 1.2x. `retime`: scene s8 got 0.37 s |
+| c6, c7, c9 | On time | offset +0.01 s | fits |
+
+The recorder measured the length of each take within 0.01 s of the source
+file. The word check gave one wrong result: for c7 it heard "content" where
+the voice said "counts it" (model `base.en`, synthetic voice).
+
+### Offsets in the rendered file
+
+The film was rendered with the nine clips, and the sound of the MP4 file was
+measured (`tests/e2e/measure.py`).
+
+| Measure | Result |
+|---|---|
+| Start of each voice against its cue | +0.010 s to +0.031 s (one frame at 30 fps is 0.033 s) |
+| Voice after the end of its slot | 0 s for eight cues; 0.035 s for c8, before the retime got its margin |
+
+The +0.03 s is by design: the clip keeps 0.03 s before the speech.
+
+### Manual edits
+
+A clip that was moved in the page (voice-c4, to 14.4 s) stayed there after a
+`fit` (`manual edit kept`) and after a rebuild of the page
+(`manual edit restored`). The same was true for a move with
+`hyperframes timeline move`.
+
+### Music
+
+The test music was a synthetic file with a beat each 0.5 s. `hyperframes
+beats` found 92 beats at 120 BPM. The report gave the distance of each scene
+start to a beat (mean 0.073 s). The command line ran against the fake server:
+dry run, no key, one paid call that wrote the file and the ledger, reuse with
+no second request, HTTP 429, and HTTP 422. The key was in no output and in no
+file.
+
+The voiceover carve of HyperFrames (`carve.mjs`, `@hyperframes/core` 0.10.75)
+wrote its attributes to `#music`, `music.py place` kept them, and
+`hyperframes check` and the render passed. The level of the music under the
+voice was not measured.
+
+### Not verified
+
+- A real microphone, a real room, and a person who reads the lines.
+- A real ElevenLabs call: the music quality, the real song id header, the real
+  error texts, and whether `music_v2_5` holds the chunk lengths.
+- The speed change by ear.
+- A language that is not English.
