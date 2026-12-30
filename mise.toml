@@ -6,6 +6,10 @@ python = "3"
 description = "Install the pinned tools and fill the assets folders"
 run = ["npm ci", "python3 scripts/setup.py"]
 
+[tasks.test]
+description = "Run the tests of the checks"
+run = "python3 -m unittest discover -s tests"
+
 [tasks.render-check]
 description = "Render each example and compare frames with the reference videos"
 run = "python3 eval/render_check.py"

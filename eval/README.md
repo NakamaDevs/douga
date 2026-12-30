@@ -19,6 +19,12 @@ and the lowest SSIM is 0.97 or more. With `--twice`, the lowest SSIM between
 the two renders must be 0.999 or more. The report also gives the number of
 frames that are the same.
 
+The check gives both videos the same chroma location tag before it measures
+SSIM and PSNR. When the tags are different, FFmpeg converts one video, and
+the same pixels give an SSIM below 1. The check reports a tag difference and
+an encoder difference on a line of their own. `tests/test_render_check.py`
+protects this.
+
 The check records the SHA-256 of each MP4 file. It does not fail when that
 hash changes. The encoder can change bytes and keep the picture.
 
@@ -31,7 +37,7 @@ Limits:
 - The references come from macOS on arm64. A different operating system can
   draw the type in a different way. Then the SSIM values go down.
 - `toolchain.lock.json` names the browser and the FFmpeg version of the
-  references. `npm ci` does not install them. `scripts/setup.py` gives a
+  verification record. The reference videos came from an older FFmpeg build. `npm ci` does not install them. `scripts/setup.py` gives a
   warning when FFmpeg is different.
 - `hyperframes render --docker` gives one fixed environment. It will need new
   reference videos, because the pictures will not be the same as on macOS.

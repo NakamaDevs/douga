@@ -52,6 +52,7 @@ npx hyperframes render examples/koba-0.22.0 --fps 30 --quality high --output out
 python3 eval/render_check.py --reference-dir <folder with the reference MP4 files>
 python3 eval/render_check.py --twice
 python3 eval/prompt_check.py --example koba-0.22.0 --candidate <project folder>
+python3 -m unittest discover -s tests
 ```
 
 See [eval/README.md](eval/README.md) for the method and the limits.

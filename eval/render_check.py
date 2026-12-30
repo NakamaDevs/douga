@@ -42,12 +42,13 @@ def render(project, args, output):
 
 def probe(video):
     out = run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames", "-show_entries",
-               "stream=width,height,r_frame_rate,nb_read_frames,codec_name,pix_fmt:format=duration", "-of", "json", str(video)]).stdout
+               "stream=width,height,r_frame_rate,nb_read_frames,codec_name,pix_fmt,chroma_location:stream_tags=encoder:format=duration", "-of", "json", str(video)]).stdout
     data = json.loads(out)
     stream = data["streams"][0]
     audio = run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", str(video)]).stdout.strip()
     return dict(width=stream["width"], height=stream["height"], fps=stream["r_frame_rate"], frames=int(stream["nb_read_frames"]),
-                duration=round(float(data["format"]["duration"]), 3), codec=stream["codec_name"], pix_fmt=stream["pix_fmt"], audio=bool(audio))
+                duration=round(float(data["format"]["duration"]), 3), codec=stream["codec_name"], pix_fmt=stream["pix_fmt"], audio=bool(audio),
+                chroma_location=stream.get("chroma_location", "unspecified"), encoder=stream.get("tags", {}).get("encoder", "unknown"))
 
 
 def frame_hashes(video):
@@ -59,13 +60,20 @@ def compare(a, b):
     """Frame-by-frame numbers for two videos of the same size."""
     pa, pb = probe(a), probe(b)
     result = dict(a=pa, b=pb, same_form=all(pa[k] == pb[k] for k in ("width", "height", "fps", "frames")))
+    # A tag, not a pixel difference. It is reported apart and does not change the numbers below.
+    result["chroma_location_differs"] = pa["chroma_location"] != pb["chroma_location"]
+    result["encoder_differs"] = pa["encoder"] != pb["encoder"]
     if not result["same_form"]:
         return result
     ha, hb = frame_hashes(a), frame_hashes(b)
     result["identical_frames"] = sum(x == y for x, y in zip(ha, hb))
     with tempfile.TemporaryDirectory() as tmp:
         ssim_file, psnr_file = Path(tmp) / "ssim.txt", Path(tmp) / "psnr.txt"
-        graph = f"[0:v][1:v]ssim=stats_file={ssim_file};[0:v][1:v]psnr=stats_file={psnr_file}"
+        # FFmpeg converts one input when the chroma location tags are different, and
+        # then the same pixels give an SSIM below 1. Give both inputs the same tag.
+        same_tag = "setparams=chroma_location=left"
+        graph = (f"[0:v]{same_tag},split[a1][a2];[1:v]{same_tag},split[b1][b2];"
+                 f"[a1][b1]ssim=stats_file={ssim_file};[a2][b2]psnr=stats_file={psnr_file}")
         run(["nice", "ffmpeg", "-v", "error", "-i", str(a), "-i", str(b), "-lavfi", graph, "-f", "null", "-"])
         ssim = [float(x) for x in re.findall(r"All:([\d.]+)", ssim_file.read_text())]
         psnr = [float("inf") if x == "inf" else float(x) for x in re.findall(r"psnr_avg:(inf|[\d.]+)", psnr_file.read_text())]
@@ -77,6 +85,15 @@ def compare(a, b):
         psnr_min_db=round(min(finite), 2) if finite else None, psnr_mean_db=round(sum(finite) / len(finite), 2) if finite else None,
     )
     return result
+
+
+def note(name, other, result):
+    """One line for each tag or encoder difference, apart from the pixel numbers."""
+    if result.get("chroma_location_differs"):
+        print(f"note: {name}: chroma_location is {result['a']['chroma_location']} in the render and "
+              f"{result['b']['chroma_location']} in the {other}. This is a tag, not a pixel difference.", flush=True)
+    if result.get("encoder_differs"):
+        print(f"note: {name}: encoder is {result['a']['encoder']} in the render and {result['b']['encoder']} in the {other}.", flush=True)
 
 
 def sha256(path):
@@ -109,12 +126,14 @@ def main():
                 render(folder, project["render_args"], second)
                 row["second_sha256"] = sha256(second)
                 row["twice"] = compare(first, second)
+                note(name, "second render", row["twice"])
                 row["checks"]["twice"] = row["twice"].get("ssim_min", 0) >= SSIM_TWICE
             original = args.reference_dir / project["reference"]["file"]
             if original.exists():
                 row["reference_hash_ok"] = sha256(original) == project["reference"]["sha256"]
                 row["reference"] = compare(first, original)
                 r = row["reference"]
+                note(name, "reference", r)
                 row["checks"]["reference"] = bool(row["reference_hash_ok"] and r["same_form"] and r["ssim_mean"] >= SSIM_MEAN and r["ssim_min"] >= SSIM_MIN)
             else:
                 row["reference"] = f"not found: {original}"

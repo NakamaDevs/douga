@@ -50,7 +50,7 @@ def check_tools():
     found = re.search(r"ffmpeg version (\S+)", first_line(["ffmpeg", "-version"]))
     ffmpeg = found.group(1) if found else "not found"
     if ffmpeg != want["ffmpeg"]:
-        print(f"setup: warning: ffmpeg is {ffmpeg}; the references used {want['ffmpeg']}")
+        print(f"setup: warning: ffmpeg is {ffmpeg}; the verification record used {want['ffmpeg']}")
     return gsap
 
 

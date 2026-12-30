@@ -25,5 +25,6 @@ This repository holds video styles, examples, and checks for HyperFrames.
 | `styles/` | One folder for each look, with its rules and its scene kit |
 | `examples/` | One folder for each example: prompt, source, reference data |
 | `eval/` | The render check and the prompt check |
+| `tests/` | Tests of the checks |
 | `scripts/setup.py` | Tool checks and asset copies |
 | `toolchain.lock.json` | The pinned tools and their hashes |

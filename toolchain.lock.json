@@ -23,6 +23,8 @@
     "os": "macOS 27.3",
     "arch": "arm64",
     "chrome_headless_shell": "158.0.8127.107",
-    "ffmpeg": "9.1"
+    "ffmpeg": "9.1",
+    "ffmpeg_libavcodec": "63.24.100",
+    "note": "The platform of the verification record. The reference videos of the first production were encoded with libavcodec 63.1.102 (libx264), an older FFmpeg build."
   }
 }

@@ -1,6 +1,7 @@
 node_modules/
 assets/
 out/
+references/
 renders/
 .hyperframes/
 __pycache__/
