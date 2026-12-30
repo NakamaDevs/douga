@@ -1,0 +1,102 @@
+---
+name: douga
+description: Make a short product video in a proven NakamaDevs style with HyperFrames. Use when a person asks for a release video, a product film, a demo video, or a video "like the Koba or Atode videos". Gives two styles (card-film and real-ui-film), the brief form, the fixed rules, and the review loop.
+license: MIT
+---
+
+# douga: product videos in a known style
+
+This skill adds a style and a work loop to HyperFrames. It does not replace
+the HyperFrames skills. HyperFrames makes a video from an HTML page with a
+timeline that the renderer can seek.
+
+## 1. Before you start
+
+1. Load the `hyperframes` skill, then `hyperframes-cli` and `hyperframes-core`.
+   If they are not installed, tell the person. Do not install them yourself.
+2. Use an exact HyperFrames version. Do not use `latest`:
+   `npx --yes hyperframes@0.10.75 <command>`.
+3. Make the project outside a product repository, or in a folder that Git
+   ignores. Put no video file in Git.
+
+## 2. Choose the style
+
+| Style | Use it when | Read |
+|---|---|---|
+| `card-film` | The audience does not write code, and drawn cards with example data explain the benefit. Square. | `references/card-film.md` |
+| `real-ui-film` | The real interface must be on the screen, with a cursor and clicks. Wide and square. | `references/real-ui-film.md` |
+
+If the person gives no style, use `card-film` for a release with a benefit to
+explain, and `real-ui-film` when one action in the interface is the message.
+
+## 3. Write the brief
+
+Write `BRIEF.md` in the project before the first scene:
+
+```markdown
+---
+workflow: general-video
+flow: automation
+storyboard: no
+message: "<the one idea, as one sentence>"
+destination: <social | youtube | store>
+aspect: "<1:1 | 16:9 and 1:1>"
+language: en
+audience: <who looks at it>
+length: <seconds>
+---
+<What the video must show. What it must not show.>
+```
+
+Then write the scene table: number, seconds, large text, picture. Use the
+form of the `PROMPT.md` files in the `examples` folder of the douga
+repository. Send the table to the person when they asked to see it first.
+
+## 4. Fixed rules
+
+- One idea for each video: the benefit. Not a list of changes. No code.
+- One short sentence for each scene, in large type.
+- Each text stays on the screen 1.5 seconds or more.
+- The video is clear with no sound. Add no music unless the person asks.
+- Example data only. No private data, real names, tokens, or local addresses.
+- Show only what the released version does.
+- Do not copy the media, layout, or text of a video of another party.
+- Do not upload, publish, or post the video. The owner does that.
+
+## 5. Build
+
+- Write the composition with a small script (Python is sufficient) that
+  writes `index.html`. A script keeps the times and the text in one place,
+  and it can write more than one size.
+- Use local files for GSAP and for the fonts, in the `assets` folder. Do not
+  load them from a network address. A render must give the same frames each
+  time.
+- Each scene is one `<section class="clip">` with `data-start`,
+  `data-duration`, and `data-track-index`. The scenes fill the root duration
+  with no hole.
+- Register one paused GSAP timeline as `window.__timelines["main"]`.
+
+## 6. Review loop
+
+Do these steps in sequence. Do not render before the frames are correct.
+
+1. `hyperframes check <dir>`. Correct each error. A warning about no sound is
+   expected.
+2. `hyperframes snapshot <dir> --no-end --at <one time for each scene>`.
+   Look at the contact sheet. Look for cut text, text on text, and small
+   text.
+3. For each click or scene change, take snapshots at two times for each
+   second around it.
+4. Render: `hyperframes render <dir> --fps 30 --quality high --workers 2 --output <file>`.
+5. Make a contact sheet of the MP4 file with FFmpeg and look at it one more
+   time. Check the size, the duration, and that there is no sound stream.
+6. Report the path, the size in bytes, the duration, and what you did not
+   check.
+
+See `references/review.md` for the commands.
+
+## 7. Reproduce or score
+
+In the douga repository, `eval/render_check.py` proves that an example
+source gives its reference video. `eval/prompt_check.py` scores a new
+composition against an example.

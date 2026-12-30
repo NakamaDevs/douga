@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1080"/><title>Koba</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face{font-family:"Inter";font-weight:400;src:url("assets/Inter-Regular.ttf")}
+@font-face{font-family:"Inter";font-weight:700;src:url("assets/Inter-Bold.ttf")}
+:root{--bg:#f3f2ee;--ink:#17171a;--mut:#62626a;--line:#d9d8d2;--blue:#1d5fe0;--amber:#e08a00;--green:#04744f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1080px;overflow:hidden;background:var(--bg);font-family:Inter,sans-serif;color:var(--ink)}
+#root{position:relative;width:1080px;height:1080px;overflow:hidden}
+#ground{position:absolute;inset:0;background:var(--bg)}
+.clip{position:absolute;inset:0}.in{position:absolute;inset:0}
+#ticks{position:absolute;left:72px;right:72px;bottom:64px;display:flex;gap:10px;height:10px}
+#ticks i{display:block;flex:1;height:10px;border-radius:5px;background:#dcdbd5}
+h1.top{position:absolute;left:72px;right:72px;top:92px;font-size:92px;line-height:1.04;letter-spacing:-.045em;font-weight:700}
+h1.top span{display:block}#a2{color:var(--blue)}
+.stage{position:absolute;left:0;right:0;top:360px;height:600px}
+.win{position:absolute;width:470px;height:250px;border-radius:22px;background:#1b1b1f;padding:24px;box-shadow:0 24px 50px rgba(30,28,20,.22)}
+.bar{display:flex;gap:9px;align-items:center;margin-bottom:26px;color:#c9c9d0;font-size:28px}.bar b{display:block;width:15px;height:15px;border-radius:50%;background:#4a4a52}.bar span{margin-left:10px}
+.ln{height:16px;border-radius:8px;background:#45454e;margin-bottom:18px}
+#w1{left:60px;top:30px}#w2{left:550px;top:0}#w3{left:300px;top:150px}#w4{left:80px;top:300px}#w5{left:570px;top:290px}
+.mid{position:absolute;left:72px;right:72px;top:360px}.logo{font-size:220px;font-weight:700;letter-spacing:-.06em;line-height:1}
+.sub{font-size:54px;letter-spacing:-.025em;margin-top:28px;color:var(--ink)}.url{font-size:38px;margin-top:26px;color:var(--mut)}
+.big{font-size:178px;font-weight:700;letter-spacing:-.06em;line-height:1.02;top:330px}
+.card{position:absolute;left:72px;right:72px;top:350px;background:#fff;border:2px solid var(--line);border-radius:36px;padding:44px;box-shadow:0 26px 60px rgba(30,28,20,.10)}
+.lab{font-size:34px;font-weight:700;letter-spacing:-.02em;margin-bottom:22px}
+.box{height:190px;border:2px solid var(--line);border-radius:24px;padding:28px;font-size:42px;letter-spacing:-.02em;white-space:nowrap}
+.cw{display:inline-block;position:relative}.ch{display:inline-block}.cr{display:block;position:absolute;right:-5px;top:4px;width:4px;height:44px;background:var(--blue);opacity:0}
+.btn{display:inline-block;margin-top:30px;background:var(--ink);color:#fff;font-size:36px;font-weight:700;border-radius:24px;padding:22px 38px;letter-spacing:-.02em}
+.btn.w{margin:0}
+.col .card{display:flex;align-items:center;justify-content:space-between;gap:30px}#d3{top:600px}
+.tt{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.15}.mt{font-size:32px;color:var(--mut);margin-top:12px;letter-spacing:-.015em}
+.row{display:flex;align-items:center;gap:18px;font-size:38px;letter-spacing:-.02em}.wk{color:var(--blue);font-weight:700}
+.spin{display:block;width:38px;height:38px;border-radius:50%;border:5px solid var(--blue);border-right-color:transparent}
+.pb{height:16px;border-radius:8px;background:#eceae5;margin:34px 0;overflow:hidden}#fill{width:100%;height:16px;border-radius:8px;background:var(--ink);transform-origin:0 50%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px 30px}.st{display:flex;align-items:center;gap:16px;font-size:31px;letter-spacing:-.02em;position:relative}
+.ring{display:block;width:32px;height:32px;border-radius:50%;border:3px solid #a5a4a0}.ck{position:absolute;left:0;width:34px;height:34px}
+svg path{fill:none;stroke:var(--green);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.ask{padding:0;border:4px solid var(--amber);overflow:hidden}.ah{background:#fff6df;color:#7a3b00;font-size:34px;font-weight:700;padding:26px 40px}
+.ab{padding:34px 40px 40px}.q{font-size:44px;font-weight:700;letter-spacing:-.035em;margin-bottom:28px}
+.op{border:3px solid var(--line);border-radius:26px;padding:26px 30px;margin-top:18px;display:flex;justify-content:space-between;align-items:center}.rec{border-color:var(--green);background:#ecfaf4}
+.op em{font-style:normal;font-size:28px;background:var(--green);color:#fff;border-radius:20px;padding:6px 18px;margin-left:12px;letter-spacing:0}
+.ck2{width:64px;height:64px}#cur{position:absolute;left:0;top:0;width:72px;height:72px}#cur path{fill:var(--ink);stroke:#fff;stroke-width:1.6}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="34.5" data-width="1080" data-height="1080">
+<div id="ground"></div>
+<section class="clip" id="s1" data-start="0" data-duration="4.2" data-track-index="1"><div class="in" id="in1"><h1 class="top"><span id="a1">Your agents are busy.</span><span id="a2">But doing what?</span></h1><div class="stage"><div class="win" id="w1"><div class="bar"><b></b><b></b><b></b><span>agent 1</span></div><div class="ln" style="width:80%"></div><div class="ln" style="width:55%"></div><div class="ln" style="width:68%"></div></div><div class="win" id="w2"><div class="bar"><b></b><b></b><b></b><span>agent 2</span></div><div class="ln" style="width:62%"></div><div class="ln" style="width:84%"></div><div class="ln" style="width:40%"></div></div><div class="win" id="w3"><div class="bar"><b></b><b></b><b></b><span>agent 3</span></div><div class="ln" style="width:74%"></div><div class="ln" style="width:48%"></div><div class="ln" style="width:86%"></div></div><div class="win" id="w4"><div class="bar"><b></b><b></b><b></b><span>agent 4</span></div><div class="ln" style="width:50%"></div><div class="ln" style="width:78%"></div><div class="ln" style="width:60%"></div></div><div class="win" id="w5"><div class="bar"><b></b><b></b><b></b><span>agent 5</span></div><div class="ln" style="width:84%"></div><div class="ln" style="width:66%"></div><div class="ln" style="width:45%"></div></div></div></div></section>
+<section class="clip" id="s2" data-start="4.2" data-duration="2.8" data-track-index="1"><div class="in" id="in2"><div class="mid"><div class="logo" id="b1">Koba</div><p class="sub" id="b2">Follow all the work on one page.</p></div></div></section>
+<section class="clip" id="s3" data-start="7" data-duration="5.4" data-track-index="1"><div class="in" id="in3"><h1 class="top" id="c1">Write an idea.</h1><div class="card" id="c2"><div class="lab">What do you want to build or change?</div><div class="box"><span class="cw"><span class="ch">I</span><i class="cr"></i></span><span class="cw"><span class="ch">&nbsp;</span><i class="cr"></i></span><span class="cw"><span class="ch">w</span><i class="cr"></i></span><span class="cw"><span class="ch">a</span><i class="cr"></i></span><span class="cw"><span class="ch">n</span><i class="cr"></i></span><span class="cw"><span class="ch">t</span><i class="cr"></i></span><span class="cw"><span class="ch">&nbsp;</span><i class="cr"></i></span><span class="cw"><span class="ch">c</span><i class="cr"></i></span><span class="cw"><span class="ch">u</span><i class="cr"></i></span><span class="cw"><span class="ch">s</span><i class="cr"></i></span><span class="cw"><span class="ch">t</span><i class="cr"></i></span><span class="cw"><span class="ch">o</span><i class="cr"></i></span><span class="cw"><span class="ch">m</span><i class="cr"></i></span><span class="cw"><span class="ch">e</span><i class="cr"></i></span><span class="cw"><span class="ch">r</span><i class="cr"></i></span><span class="cw"><span class="ch">s</span><i class="cr"></i></span><span class="cw"><span class="ch">&nbsp;</span><i class="cr"></i></span><span class="cw"><span class="ch">t</span><i class="cr"></i></span><span class="cw"><span class="ch">o</span><i class="cr"></i></span><span class="cw"><span class="ch">&nbsp;</span><i class="cr"></i></span><span class="cw"><span class="ch">f</span><i class="cr"></i></span><span class="cw"><span class="ch">i</span><i class="cr"></i></span><span class="cw"><span class="ch">n</span><i class="cr"></i></span><span class="cw"><span class="ch">d</span><i class="cr"></i></span><span class="cw"><span class="ch">&nbsp;</span><i class="cr"></i></span><span class="cw"><span class="ch">a</span><i class="cr"></i></span><span class="cw"><span class="ch">n</span><i class="cr"></i></span><span class="cw"><span class="ch">&nbsp;</span><i class="cr"></i></span><span class="cw"><span class="ch">o</span><i class="cr"></i></span><span class="cw"><span class="ch">r</span><i class="cr"></i></span><span class="cw"><span class="ch">d</span><i class="cr"></i></span><span class="cw"><span class="ch">e</span><i class="cr"></i></span><span class="cw"><span class="ch">r</span><i class="cr"></i></span></div><div class="btn" id="c3">Make drafts</div></div></div></section>
+<section class="clip" id="s4" data-start="12.4" data-duration="4.4" data-track-index="1"><div class="in" id="in4"><h1 class="top" id="d1">Get a clear plan.</h1><div class="col"><div class="card tk" id="d2"><div><div class="tt">Add a search to the list of orders</div><div class="mt">Spec and plan ready</div></div><div class="btn w" id="d4">Start</div></div><div class="card tk" id="d3"><div><div class="tt">Show the number of results</div><div class="mt">Spec and plan ready</div></div><div class="btn w">Start</div></div></div></div></section>
+<section class="clip" id="s5" data-start="16.8" data-duration="6" data-track-index="1"><div class="in" id="in5"><h1 class="top" id="e1">Watch every step.</h1><div class="card" id="e2"><div class="row"><span class="spin" id="spin"></span><span class="wk">works</span><span class="nt">You have nothing to do.</span></div><div class="pb"><div id="fill"></div></div><div class="grid"><div class="st" id="st1"><span class="ring"></span><svg class="ck" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg><span>Backlog</span></div><div class="st" id="st2"><span class="ring"></span><svg class="ck" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg><span>Triage</span></div><div class="st" id="st3"><span class="ring"></span><svg class="ck" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg><span>Requirements and spec</span></div><div class="st" id="st4"><span class="ring"></span><svg class="ck" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg><span>Questions</span></div><div class="st" id="st5"><span class="ring"></span><svg class="ck" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg><span>Plan</span></div><div class="st" id="st6"><span class="ring"></span><svg class="ck" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg><span>Started</span></div><div class="st" id="st7"><span class="ring"></span><svg class="ck" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg><span>Tests and code</span></div><div class="st" id="st8"><span class="ring"></span><svg class="ck" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg><span>Committed on a branch</span></div><div class="st" id="st9"><span class="ring"></span><svg class="ck" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg><span>Local checks</span></div><div class="st" id="st10"><span class="ring"></span><svg class="ck" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg><span>Review</span></div><div class="st" id="st11"><span class="ring"></span><svg class="ck" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg><span>Corrections</span></div><div class="st" id="st12"><span class="ring"></span><svg class="ck" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg><span>Push to main</span></div></div></div></div></section>
+<section class="clip" id="s6" data-start="22.8" data-duration="5.2" data-track-index="1"><div class="in" id="in6"><h1 class="top" id="f1">You decide.</h1><div class="card ask" id="f2"><div class="ah">Your decision is needed</div><div class="ab"><div class="q">How do customers find an order?</div><div class="op rec" id="f3"><div><div class="tt">By order number <em>Recommended</em></div><div class="mt">Fast and exact.</div></div><svg class="ck2" id="f5" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></div><div class="op" id="f4"><div><div class="tt">By name and date</div><div class="mt">More ways to search.</div></div></div></div></div><svg id="cur" viewBox="0 0 24 24"><path d="M4 2l15 11.5-6.6.9L9 21z"/></svg></div></section>
+<section class="clip" id="s7" data-start="28" data-duration="3" data-track-index="1"><div class="in" id="in7"><div class="mid big"><div id="g1">From idea</div><div id="g2">to release.</div></div></div></section>
+<section class="clip" id="s8" data-start="31" data-duration="3.5" data-track-index="1"><div class="in" id="in8"><div class="mid"><div class="logo" id="h1">Koba</div><p class="sub" id="h2">Free and open source.</p><p class="url" id="h3">github.com/NakamaDevs/koba</p></div></div></section>
+<div class="clip" id="track" data-start="0" data-duration="34.5" data-track-index="2"><div id="ticks"><i id="t1"></i><i id="t2"></i><i id="t3"></i><i id="t4"></i><i id="t5"></i><i id="t6"></i><i id="t7"></i><i id="t8"></i><i id="t9"></i><i id="t10"></i><i id="t11"></i><i id="t12"></i><i id="t13"></i><i id="t14"></i><i id="t15"></i><i id="t16"></i><i id="t17"></i><i id="t18"></i><i id="t19"></i><i id="t20"></i></div></div>
+</div><script>
+window.__timelines=window.__timelines||{};
+const tl=gsap.timeline({paused:true});
+const up=(s,t,d=.5)=>tl.fromTo(s,{y:70,opacity:0},{y:0,opacity:1,duration:d,ease:"power4.out"},t);
+const out=(s,t)=>tl.to(s,{opacity:0,y:-40,duration:.28,ease:"power2.in"},t);
+const lit=(n,t,c="#17171a")=>tl.to("#t"+n,{backgroundColor:c,duration:.25},t);
+// 1 the problem
+up("#a1",.15);up("#a2",1.7);
+[1,2,3,4,5].forEach((n,i)=>{tl.fromTo("#w"+n,{y:420,opacity:0,rotation:0},{y:0,opacity:1,rotation:[-5,4,-2,3,-4][i],duration:.7,ease:"back.out(1.3)"},.45+i*.16);
+tl.to("#w"+n,{x:[-14,16,10,-12,14][i],duration:2.2,ease:"sine.inOut"},1.5+i*.02);});
+out("#in1",3.9);
+// 2 the name
+tl.fromTo("#b1",{scale:.7,opacity:0},{scale:1,opacity:1,duration:.6,ease:"back.out(1.6)",transformOrigin:"0% 60%"},4.3);up("#b2",4.75);out("#in2",6.7);
+// 3 idea
+up("#c1",7.1);tl.fromTo("#c2",{x:320,opacity:0},{x:0,opacity:1,duration:.6,ease:"expo.out"},7.3);
+tl.fromTo("#s3 .ch",{opacity:0},{opacity:1,duration:.01,stagger:.05},8.0);const cr=document.querySelectorAll("#s3 .cr");cr.forEach((c,i)=>{tl.set(c,{opacity:1},8+i*.05);if(i<cr.length-1)tl.set(c,{opacity:0},8+(i+1)*.05)});
+tl.to("#c3",{scale:.93,duration:.12,ease:"power2.in"},10.7).to("#c3",{scale:1,duration:.3,ease:"back.out(3)"},10.82);
+lit(1,8);lit(2,9.6);out("#in3",12.1);
+// 4 plan
+up("#d1",12.5);tl.fromTo("#d2",{scale:.86,opacity:0},{scale:1,opacity:1,duration:.5,ease:"back.out(1.7)"},12.85);tl.fromTo("#d3",{scale:.86,opacity:0},{scale:1,opacity:1,duration:.5,ease:"back.out(1.7)"},13.15);
+tl.to("#d4",{scale:.92,duration:.12},15.5).to("#d4",{scale:1,backgroundColor:"#1d5fe0",duration:.3,ease:"back.out(3)"},15.62);
+lit(3,12.9);lit(4,13.5);lit(5,14.2);lit(6,15.6);out("#in4",16.5);
+// 5 steps
+up("#e1",16.9);tl.fromTo("#e2",{y:260,opacity:0},{y:0,opacity:1,duration:.6,ease:"expo.out"},17.1);
+tl.fromTo("#spin",{rotation:0},{rotation:1800,duration:5.6,ease:"none"},17);
+tl.fromTo("#fill",{scaleX:.3},{scaleX:.6,duration:3.6,ease:"none"},18.1);
+for(let n=1;n<=12;n++){const t=n<=6?17.3:18.1+(n-6)*.6;tl.fromTo("#st"+n+" .ck",{scale:0,opacity:0},{scale:1,opacity:1,duration:.35,ease:"back.out(2.4)"},t);tl.to("#st"+n+" .ring",{opacity:0,duration:.15},t);if(n>6)lit(n,t);}
+out("#in5",22.5);
+// 6 question
+up("#f1",22.9);tl.fromTo("#f2",{scale:.9,opacity:0},{scale:1,opacity:1,duration:.5,ease:"back.out(1.5)"},23.15);
+tl.fromTo("#cur",{x:960,y:980,opacity:0},{x:800,y:660,opacity:1,duration:.9,ease:"power3.inOut"},25);
+tl.to("#f3",{scale:.97,duration:.12},26).to("#f3",{scale:1,duration:.3,ease:"back.out(3)"},26.12);
+tl.fromTo("#f5",{scale:0,opacity:0},{scale:1,opacity:1,duration:.4,ease:"back.out(2.4)"},26.1);tl.to("#f4",{opacity:.35,duration:.3},26.15);
+out("#in6",27.7);
+// 7 result
+tl.fromTo("#g1",{x:-260,opacity:0},{x:0,opacity:1,duration:.55,ease:"expo.out"},28.1);tl.fromTo("#g2",{x:260,opacity:0},{x:0,opacity:1,duration:.55,ease:"expo.out"},28.55);
+for(let n=13;n<=20;n++)lit(n,28.3+(n-13)*.16);
+for(let n=1;n<=20;n++)tl.to("#t"+n,{backgroundColor:"#04744f",duration:.25},30+(n-1)*.02);
+out("#in7",30.7);
+// 8 end
+tl.fromTo("#h1",{y:120,opacity:0},{y:0,opacity:1,duration:.6,ease:"expo.out"},31.1);up("#h2",31.5);up("#h3",31.8);
+window.__timelines["main"]=tl;
+</script></body></html>

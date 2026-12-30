@@ -1,0 +1,20 @@
+douga
+Copyright (c) 2026 NakamaDevs. MIT License. See LICENSE.
+
+This repository contains or uses work of other parties.
+
+Inter (fonts/inter/*.ttf)
+  Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter).
+  SIL Open Font License, Version 1.1. See fonts/inter/OFL.txt.
+
+HyperFrames (npm package "hyperframes", not in this repository)
+  Apache License 2.0. https://github.com/heygen-com/hyperframes
+
+GSAP (npm package "gsap", not in this repository)
+  Copyright Webflow. Standard "No Charge" GSAP License.
+  https://gsap.com/standard-license. Not an open-source licence.
+  See docs/licences.md.
+
+Atode captures and icon (examples/atode-extension-0.17.0/capture)
+  Pictures of the Atode application with example data.
+  Copyright (c) 2026 NakamaDevs. MIT License. https://github.com/NakamaDevs/atode

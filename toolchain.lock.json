@@ -1,0 +1,28 @@
+{
+  "note": "Pinned tools for the render check. scripts/setup.py verifies each hash.",
+  "node": "24.18.0",
+  "hyperframes": {
+    "version": "0.10.75",
+    "license": "Apache-2.0",
+    "integrity": "sha512-7D5HgztG/cdVULjADxgH3K2p+z/PMIHomiDXRsn8o9gL4NHwjaBU++cfEnH8VoI6TJaJs8QZTe+No4VilSd1yw=="
+  },
+  "gsap": {
+    "version": "3.15.0",
+    "license": "GSAP standard license (not open source), see docs/licences.md",
+    "integrity": "sha512-dMW4CWBTUK1AEEDeZc1g4xpPGIrSf9fJF960qbTZmN/QwZIWY5wgliS6JWl9/25fpTGJrMRtSjGtOmPnfjZB+A==",
+    "file": "node_modules/gsap/dist/gsap.min.js",
+    "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+  },
+  "fonts": {
+    "fonts/inter/Inter-Bold.ttf": "76121a34a606cc8a0e1ef5a47d2b9ba9678c41f5c852d63eb28f62069373bfad",
+    "fonts/inter/Inter-Medium.ttf": "36a36ff7ac46dc2aeceac3a80a87a67e7b844b8fc936699259aac8fba9bcf734",
+    "fonts/inter/Inter-Regular.ttf": "15b294b67f2f8bbc04d990023ef4aec66502b87dc9040d84abe5f896ccb693de",
+    "fonts/inter/Inter-SemiBold.ttf": "334bb2c51aeba5f566abac8d03a7e75ab3234d6926b52e92a85dc704129258b5"
+  },
+  "reference_platform": {
+    "os": "macOS 27.3",
+    "arch": "arm64",
+    "chrome_headless_shell": "158.0.8127.107",
+    "ffmpeg": "9.1"
+  }
+}

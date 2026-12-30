@@ -1,0 +1,40 @@
+/* The look of the card film. The same rules as examples/koba-0.20.1/index.html. */
+@font-face{font-family:"Inter";font-weight:400;src:url("assets/Inter-Regular.ttf")}
+@font-face{font-family:"Inter";font-weight:700;src:url("assets/Inter-Bold.ttf")}
+:root{--bg:#f3f2ee;--ink:#17171a;--mut:#62626a;--line:#d9d8d2;--blue:#1d5fe0;--amber:#e08a00;--green:#04744f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1080px;overflow:hidden;background:var(--bg);font-family:Inter,sans-serif;color:var(--ink)}
+#root{position:relative;width:1080px;height:1080px;overflow:hidden}
+#ground{position:absolute;inset:0;background:var(--bg)}
+.clip{position:absolute;inset:0}.in{position:absolute;inset:0}
+#ticks{position:absolute;left:72px;right:72px;bottom:64px;display:flex;gap:10px;height:10px}
+#ticks i{display:block;flex:1;height:10px;border-radius:5px;background:#dcdbd5}
+h1.top{position:absolute;left:72px;right:72px;top:92px;font-size:92px;line-height:1.04;letter-spacing:-.045em;font-weight:700}
+h1.top span{display:block}#a2{color:var(--blue)}
+.stage{position:absolute;left:0;right:0;top:360px;height:600px}
+.win{position:absolute;width:470px;height:250px;border-radius:22px;background:#1b1b1f;padding:24px;box-shadow:0 24px 50px rgba(30,28,20,.22)}
+.bar{display:flex;gap:9px;align-items:center;margin-bottom:26px;color:#c9c9d0;font-size:28px}.bar b{display:block;width:15px;height:15px;border-radius:50%;background:#4a4a52}.bar span{margin-left:10px}
+.ln{height:16px;border-radius:8px;background:#45454e;margin-bottom:18px}
+#w1{left:60px;top:30px}#w2{left:550px;top:0}#w3{left:300px;top:150px}#w4{left:80px;top:300px}#w5{left:570px;top:290px}
+.mid{position:absolute;left:72px;right:72px;top:360px}.logo{font-size:220px;font-weight:700;letter-spacing:-.06em;line-height:1}
+.sub{font-size:54px;letter-spacing:-.025em;margin-top:28px;color:var(--ink)}.url{font-size:38px;margin-top:26px;color:var(--mut)}
+.big{font-size:178px;font-weight:700;letter-spacing:-.06em;line-height:1.02;top:330px}
+.card{position:absolute;left:72px;right:72px;top:350px;background:#fff;border:2px solid var(--line);border-radius:36px;padding:44px;box-shadow:0 26px 60px rgba(30,28,20,.10)}
+.lab{font-size:34px;font-weight:700;letter-spacing:-.02em;margin-bottom:22px}
+.box{height:190px;border:2px solid var(--line);border-radius:24px;padding:28px;font-size:42px;letter-spacing:-.02em;white-space:nowrap}
+.cw{display:inline-block;position:relative}.ch{display:inline-block}.cr{display:block;position:absolute;right:-5px;top:4px;width:4px;height:44px;background:var(--blue);opacity:0}
+.btn{display:inline-block;margin-top:30px;background:var(--ink);color:#fff;font-size:36px;font-weight:700;border-radius:24px;padding:22px 38px;letter-spacing:-.02em}
+.btn.w{margin:0}
+.col .card{display:flex;align-items:center;justify-content:space-between;gap:30px}#d3{top:600px}
+.tt{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.15}.mt{font-size:32px;color:var(--mut);margin-top:12px;letter-spacing:-.015em}
+.row{display:flex;align-items:center;gap:18px;font-size:38px;letter-spacing:-.02em}.wk{color:var(--blue);font-weight:700}
+.spin{display:block;width:38px;height:38px;border-radius:50%;border:5px solid var(--blue);border-right-color:transparent}
+.pb{height:16px;border-radius:8px;background:#eceae5;margin:34px 0;overflow:hidden}#fill{width:100%;height:16px;border-radius:8px;background:var(--ink);transform-origin:0 50%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px 30px}.st{display:flex;align-items:center;gap:16px;font-size:31px;letter-spacing:-.02em;position:relative}
+.ring{display:block;width:32px;height:32px;border-radius:50%;border:3px solid #a5a4a0}.ck{position:absolute;left:0;width:34px;height:34px}
+svg path{fill:none;stroke:var(--green);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.ask{padding:0;border:4px solid var(--amber);overflow:hidden}.ah{background:#fff6df;color:#7a3b00;font-size:34px;font-weight:700;padding:26px 40px}
+.ab{padding:34px 40px 40px}.q{font-size:44px;font-weight:700;letter-spacing:-.035em;margin-bottom:28px}
+.op{border:3px solid var(--line);border-radius:26px;padding:26px 30px;margin-top:18px;display:flex;justify-content:space-between;align-items:center}.rec{border-color:var(--green);background:#ecfaf4}
+.op em{font-style:normal;font-size:28px;background:var(--green);color:#fff;border-radius:20px;padding:6px 18px;margin-left:12px;letter-spacing:0}
+.ck2{width:64px;height:64px}#cur{position:absolute;left:0;top:0;width:72px;height:72px}#cur path{fill:var(--ink);stroke:#fff;stroke-width:1.6}

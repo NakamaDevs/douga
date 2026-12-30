@@ -1,0 +1,12 @@
+{
+  "name": "douga",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reusable HyperFrames video styles, examples, and checks",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "gsap": "3.15.0",
+    "hyperframes": "0.10.75"
+  }
+}

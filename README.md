@@ -1,0 +1,70 @@
+# douga
+
+Reusable video styles for [HyperFrames](https://github.com/heygen-com/hyperframes),
+with examples that you can reproduce and a skill for coding agents.
+
+`douga` (動画) is Japanese for "video".
+
+## What you get
+
+- **Styles.** A look with its rules and a scene kit. See [styles](styles).
+- **Examples.** Each example has a prompt, the source, and a reference video.
+- **A skill.** [skills/douga](skills/douga/SKILL.md) tells an agent how to make a
+  new video in one of the styles. It works in Claude Code, Codex, and other
+  agents that read `SKILL.md` or `AGENTS.md`.
+- **Two checks.** The render check proves that the source gives the reference
+  video. The prompt check scores a video that an agent made from a prompt.
+
+## Examples
+
+| Example | Style | Size | Length |
+|---|---|---|---|
+| [atode-extension-0.17.0](examples/atode-extension-0.17.0) | real-ui-film | 1920x1080 and 1080x1080 | 19.5 s |
+| [koba-0.22.0](examples/koba-0.22.0) | card-film | 1080x1080 | 29.5 s |
+| [koba-0.20.1](examples/koba-0.20.1) | card-film | 1080x1080 | 34.5 s |
+
+The videos have no sound. The reference videos are release assets, not Git
+files. See [docs/hosting.md](docs/hosting.md).
+
+## Set up
+
+You need Node.js 24, Python 3, and FFmpeg. [mise](https://mise.jdx.dev) can
+install Node.js and Python from `mise.toml`.
+
+```sh
+npm ci
+python3 scripts/setup.py
+```
+
+`npm ci` installs the exact versions of `package-lock.json`.
+`scripts/setup.py` checks the hashes of `toolchain.lock.json`. Then it copies
+GSAP, the fonts, and the captures into the `assets` folder of each example.
+
+## Render one example
+
+```sh
+npx hyperframes render examples/koba-0.22.0 --fps 30 --quality high --output out/koba-0.22.0.mp4
+```
+
+## Run the checks
+
+```sh
+python3 eval/render_check.py --reference-dir <folder with the reference MP4 files>
+python3 eval/render_check.py --twice
+python3 eval/prompt_check.py --example koba-0.22.0 --candidate <project folder>
+```
+
+See [eval/README.md](eval/README.md) for the method and the limits.
+See [docs/verification.md](docs/verification.md) for measured results.
+
+## Make a new video
+
+Give your agent the skill and a prompt in the form of an example `PROMPT.md`.
+The skill gives the work loop: brief, scenes, build, check, look at frames,
+render.
+
+## Licences
+
+The code and the prompts are MIT. The fonts, HyperFrames, and GSAP have their
+own licences. GSAP is not open source. See [NOTICE](NOTICE) and
+[docs/licences.md](docs/licences.md).

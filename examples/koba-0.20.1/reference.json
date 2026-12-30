@@ -1,0 +1,133 @@
+{
+  "id": "koba-0.20.1",
+  "title": "Koba 0.20.1 (the card-film pilot)",
+  "style": "card-film",
+  "prompt": "PROMPT.md",
+  "prompt_status": "reconstructed",
+  "audio": false,
+  "fps": 30,
+  "duration": 34.5,
+  "palette": [
+    "#f3f2ee",
+    "#17171a",
+    "#1d5fe0",
+    "#04744f",
+    "#ffffff"
+  ],
+  "font": "Inter",
+  "scenes": [
+    {
+      "start": 0,
+      "end": 4.2,
+      "texts": [
+        "Your agents are busy.",
+        "But doing what?"
+      ]
+    },
+    {
+      "start": 4.2,
+      "end": 7,
+      "texts": [
+        "Koba",
+        "Follow all the work on one page."
+      ]
+    },
+    {
+      "start": 7,
+      "end": 12.4,
+      "texts": [
+        "Write an idea.",
+        "What do you want to build or change?",
+        "Make drafts"
+      ]
+    },
+    {
+      "start": 12.4,
+      "end": 16.8,
+      "texts": [
+        "Get a clear plan.",
+        "Add a search to the list of orders",
+        "Show the number of results",
+        "Spec and plan ready"
+      ]
+    },
+    {
+      "start": 16.8,
+      "end": 22.8,
+      "texts": [
+        "Watch every step.",
+        "You have nothing to do.",
+        "Backlog",
+        "Tests and code",
+        "Review",
+        "Push to main"
+      ]
+    },
+    {
+      "start": 22.8,
+      "end": 28,
+      "texts": [
+        "You decide.",
+        "Your decision is needed",
+        "How do customers find an order?",
+        "By order number",
+        "Recommended",
+        "By name and date"
+      ]
+    },
+    {
+      "start": 28,
+      "end": 31,
+      "texts": [
+        "From idea",
+        "to release."
+      ]
+    },
+    {
+      "start": 31,
+      "end": 34.5,
+      "texts": [
+        "Koba",
+        "Free and open source.",
+        "github.com/NakamaDevs/koba"
+      ]
+    }
+  ],
+  "key_frames": [
+    3,
+    6,
+    11,
+    15,
+    20.5,
+    26.6,
+    30,
+    33.5
+  ],
+  "projects": [
+    {
+      "name": "square",
+      "dir": ".",
+      "width": 1080,
+      "height": 1080,
+      "frames": 1035,
+      "render_args": [
+        "--fps",
+        "30",
+        "--quality",
+        "high",
+        "--workers",
+        "2"
+      ],
+      "fonts": [
+        "Inter-Regular.ttf",
+        "Inter-Bold.ttf"
+      ],
+      "capture": [],
+      "reference": {
+        "file": "koba-0.20.1-square.mp4",
+        "sha256": "a80c48ac4241661806970f8bb86e782b87abef2711a3e6a301bbb8ca35ad893c",
+        "bytes": 2550294
+      }
+    }
+  ]
+}

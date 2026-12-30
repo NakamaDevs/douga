@@ -1,0 +1,170 @@
+{
+  "id": "atode-extension-0.17.0",
+  "title": "Atode Chrome extension 0.17.0",
+  "style": "real-ui-film",
+  "prompt": "PROMPT.md",
+  "audio": false,
+  "fps": 30,
+  "duration": 19.5,
+  "palette": [
+    "#e9edf1",
+    "#09090b",
+    "#006b82",
+    "#ffffff"
+  ],
+  "font": "Inter",
+  "scenes": [
+    {
+      "start": 0.0,
+      "end": 3.0,
+      "texts": [
+        "Too many tabs?"
+      ]
+    },
+    {
+      "start": 3.0,
+      "end": 7.0,
+      "texts": [
+        "Save them all."
+      ]
+    },
+    {
+      "start": 7.0,
+      "end": 11.4,
+      "texts": [
+        "The tabs close.",
+        "The links stay."
+      ]
+    },
+    {
+      "start": 11.4,
+      "end": 15.9,
+      "texts": [
+        "Open them again."
+      ]
+    },
+    {
+      "start": 15.9,
+      "end": 19.5,
+      "texts": [
+        "Atode",
+        "Read it later",
+        "nakamadevs.com/projects/atode"
+      ]
+    }
+  ],
+  "key_frames": [
+    2.2,
+    5.6,
+    6.2,
+    8.4,
+    10.8,
+    13.2,
+    15.0,
+    18.0
+  ],
+  "projects": [
+    {
+      "name": "wide",
+      "dir": "wide",
+      "width": 1920,
+      "height": 1080,
+      "frames": 585,
+      "render_args": [
+        "--fps",
+        "30",
+        "--quality",
+        "delivery",
+        "--workers",
+        "2",
+        "--no-best-effort"
+      ],
+      "fonts": [
+        "Inter-Medium.ttf",
+        "Inter-SemiBold.ttf"
+      ],
+      "capture": [
+        "popup-name-00.png",
+        "popup-name-01.png",
+        "popup-name-02.png",
+        "popup-name-03.png",
+        "popup-name-04.png",
+        "popup-name-05.png",
+        "popup-name-06.png",
+        "popup-name-07.png",
+        "popup-name-08.png",
+        "popup-name-09.png",
+        "popup-name-10.png",
+        "popup-name-11.png",
+        "popup-name-12.png",
+        "popup-name-13.png",
+        "popup-name-14.png",
+        "popup-name-15.png",
+        "popup-name-16.png",
+        "popup-name-17.png",
+        "popup-name-18.png",
+        "popup-save-hover.png",
+        "popup-sessions.png",
+        "popup-open-hover.png",
+        "atode-128.png",
+        "web-wide.png"
+      ],
+      "reference": {
+        "file": "atode-extension-0.17.0-wide.mp4",
+        "sha256": "31764ceb49e502fd04ca75e033c02c3478d01564fc58473cce6b8ba04e13691a",
+        "bytes": 4608792
+      }
+    },
+    {
+      "name": "square",
+      "dir": "square",
+      "width": 1080,
+      "height": 1080,
+      "frames": 585,
+      "render_args": [
+        "--fps",
+        "30",
+        "--quality",
+        "delivery",
+        "--workers",
+        "2",
+        "--no-best-effort"
+      ],
+      "fonts": [
+        "Inter-Medium.ttf",
+        "Inter-SemiBold.ttf"
+      ],
+      "capture": [
+        "popup-name-00.png",
+        "popup-name-01.png",
+        "popup-name-02.png",
+        "popup-name-03.png",
+        "popup-name-04.png",
+        "popup-name-05.png",
+        "popup-name-06.png",
+        "popup-name-07.png",
+        "popup-name-08.png",
+        "popup-name-09.png",
+        "popup-name-10.png",
+        "popup-name-11.png",
+        "popup-name-12.png",
+        "popup-name-13.png",
+        "popup-name-14.png",
+        "popup-name-15.png",
+        "popup-name-16.png",
+        "popup-name-17.png",
+        "popup-name-18.png",
+        "popup-save-hover.png",
+        "popup-sessions.png",
+        "popup-open-hover.png",
+        "atode-128.png",
+        "web-square.png"
+      ],
+      "reference": {
+        "file": "atode-extension-0.17.0-square.mp4",
+        "sha256": "270326c256dc26335583464a311cb2edf6f21e00ed76ad388227039d3e14459d",
+        "bytes": 3669780
+      }
+    }
+  ]
+}

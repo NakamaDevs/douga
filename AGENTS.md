@@ -1,0 +1,29 @@
+# douga agent instructions
+
+This repository holds video styles, examples, and checks for HyperFrames.
+
+## Before you make a video
+
+1. Read `skills/douga/SKILL.md`. It gives the styles, the rules, and the work loop.
+2. Load the HyperFrames skills first (`hyperframes`, then `hyperframes-cli`).
+
+## Rules for this repository
+
+- Use the pinned tools. Run `npm ci`, then `python3 scripts/setup.py`.
+- Put no video file in Git. Reference videos are release assets.
+- Put no GSAP file in Git. `scripts/setup.py` copies it from `node_modules`.
+- Use example data only. Use no private data, real customer names, or secrets.
+- Write all text in English, in Simplified Technical English.
+- Do not publish, upload, or post a video. The owner does that.
+- Run `python3 eval/render_check.py` before you change an example or a pin.
+
+## Layout
+
+| Path | Holds |
+|---|---|
+| `skills/douga/` | The portable skill |
+| `styles/` | One folder for each look, with its rules and its scene kit |
+| `examples/` | One folder for each example: prompt, source, reference data |
+| `eval/` | The render check and the prompt check |
+| `scripts/setup.py` | Tool checks and asset copies |
+| `toolchain.lock.json` | The pinned tools and their hashes |

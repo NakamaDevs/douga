@@ -1,0 +1,84 @@
+{
+  "version": "0.17.0",
+  "popup": [
+    360,
+    560
+  ],
+  "session": "Reading for Sunday",
+  "tabs": [
+    {
+      "host": "fieldnotes.example",
+      "title": "A field guide to tide pools"
+    },
+    {
+      "host": "ovenlight.example",
+      "title": "How a sourdough starter works"
+    },
+    {
+      "host": "slowrail.example",
+      "title": "Night trains across Europe: a route map"
+    },
+    {
+      "host": "skyatlas.example",
+      "title": "Why the sky is dark at night"
+    },
+    {
+      "host": "birdline.example",
+      "title": "A beginner's guide to bird songs"
+    },
+    {
+      "host": "slowrail.example",
+      "title": "Lisbon by train"
+    },
+    {
+      "host": "cityfeet.example",
+      "title": "A walk through Alfama"
+    },
+    {
+      "host": "cityfeet.example",
+      "title": "Seven viewpoints over Lisbon"
+    },
+    {
+      "host": "ovenlight.example",
+      "title": "Where to eat custard tarts"
+    },
+    {
+      "host": "dayboat.example",
+      "title": "The ferry across the Tagus"
+    },
+    {
+      "host": "stagecraft.example",
+      "title": "How to plan your first talk"
+    },
+    {
+      "host": "stagecraft.example",
+      "title": "Slides that people can read"
+    }
+  ],
+  "boxes": {
+    "name": [
+      12,
+      134,
+      231.796875,
+      36
+    ],
+    "saveTabs": [
+      249.796875,
+      134,
+      98.203125,
+      36
+    ],
+    "sessions": [
+      124.65625,
+      42,
+      110.671875,
+      36
+    ],
+    "openTabs": [
+      247.5,
+      274.5,
+      100.5,
+      28
+    ]
+  }
+}

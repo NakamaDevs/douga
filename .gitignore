@@ -1,0 +1,11 @@
+node_modules/
+assets/
+out/
+renders/
+.hyperframes/
+__pycache__/
+*.mp4
+*.mov
+*.webm
+.DS_Store
+REPORT.md

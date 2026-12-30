@@ -1,0 +1,15 @@
+[tools]
+node = "24.18.0"
+python = "3"
+
+[tasks.setup]
+description = "Install the pinned tools and fill the assets folders"
+run = ["npm ci", "python3 scripts/setup.py"]
+
+[tasks.render-check]
+description = "Render each example and compare frames with the reference videos"
+run = "python3 eval/render_check.py"
+
+[tasks."render-check:twice"]
+description = "Render each example two times and compare the two renders"
+run = "python3 eval/render_check.py --twice"
