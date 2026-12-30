@@ -1,6 +1,6 @@
 ---
 name: douga
-description: Make a short product video in a proven NakamaDevs style with HyperFrames. Use when a person asks for a release video, a product film, a demo video, a changelog video, a video that explains a ticket or how a thing works, a release tracker page, or a video "like the Koba or Atode videos". Gives three styles (card-film, real-ui-film, and explain-film), the brief form, the fixed rules, and the review loop.
+description: Make a short product video in a proven NakamaDevs style with HyperFrames. Use when a person asks for a release video, a product film, a demo video, a changelog video, a video that explains a ticket or how a thing works, a short documentary about one part of a complex system, a release tracker page, or a video "like the Koba or Atode videos". Gives four styles (card-film, real-ui-film, explain-film, and documentary-film), the brief form, the fixed rules, and the review loop.
 license: MIT
 ---
 
@@ -26,9 +26,12 @@ timeline that the renderer can seek.
 | `card-film` | The audience does not write code, and drawn cards with example data explain the benefit. Square. | `references/card-film.md` |
 | `real-ui-film` | The real interface must be on the screen, with a cursor and clicks. Wide and square. | `references/real-ui-film.md` |
 | `explain-film` | A changelog of many tickets, one ticket to understand, or how a thing works. Balls and sticks, made from JSON. Square. | `references/explain-film.md` |
+| `documentary-film` | One actor of a complex system: how it works, and where it stops. A camera travels in one drawn world and follows one case. Wide, 60 to 180 seconds. It needs much more time to make. | `references/documentary-film.md` |
 
 If the person gives no style, use `card-film` for a release with a benefit to
 explain, and `real-ui-film` when one action in the interface is the message.
+Use `documentary-film` only when a person asks how a system works and the limits
+are a part of the answer. If 2 to 6 steps give the answer, use `explain-film`.
 
 ## 3. Write the brief
 
@@ -54,6 +57,10 @@ form of the `PROMPT.md` files in the `examples` folder of the douga
 repository. Send the table to the person when they asked to see it first.
 
 ## 4. Fixed rules
+
+These rules are for short product videos. `documentary-film` changes some of them: it has
+one question in place of one benefit, it shows limits, and it is longer. Its reference
+page has the list. The rules about private data, sound, and upload have no exception.
 
 - One idea for each video: the benefit. No code. Only the `release` format of
   `explain-film` can show a list of changes.
