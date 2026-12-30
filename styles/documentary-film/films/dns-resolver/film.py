@@ -231,7 +231,7 @@ def make():
     f.ride("message", "example", 0, 1, d=1.6, at=f.now + 1.05)
     f.look("example", 1.0, dx=360, dy=-120, d=2.6)
     f.say("The last server holds the record.", hold=.1)
-    f.label((1470, 50), "example.com server", "record", side="right", stem=30)
+    f.label((1432, 66), "example.com server", "record", side="right", stem=66)
     become(f, "answer", f.now + .5)
     f.open("form", f.now + .1)
     f.key("form-row1", "opacity", 1, d=.01, start=0)
