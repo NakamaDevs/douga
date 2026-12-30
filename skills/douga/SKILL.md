@@ -68,7 +68,7 @@ repository. Send the table to the person when they asked to see it first.
 - Write the composition with a small script (Python is sufficient) that
   writes `index.html`. A script keeps the times and the text in one place,
   and it can write more than one size.
-- Use local files for GSAP and for the fonts, in the `assets` folder. Do not
+- Use GSAP 3.15.0 and the Inter fonts as local files, in the `assets` folder. Do not
   load them from a network address. A render must give the same frames each
   time.
 - Each scene is one `<section class="clip">` with `data-start`,

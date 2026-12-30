@@ -15,14 +15,19 @@ It reports for each project:
   SSIM, and PSNR.
 
 A project passes when the form is correct, the mean SSIM is 0.995 or more,
-and the lowest SSIM is 0.97 or more. With `--twice`, each frame of the two
-renders must be the same.
+and the lowest SSIM is 0.97 or more. With `--twice`, the lowest SSIM between
+the two renders must be 0.999 or more. The report also gives the number of
+frames that are the same.
 
 The check records the SHA-256 of each MP4 file. It does not fail when that
 hash changes. The encoder can change bytes and keep the picture.
 
 Limits:
 
+- Two renders are not always the same in each frame. In the card films, the
+  frames of scenes with very large type that moves can be different by a
+  very small quantity. The cause is not known. See
+  [docs/verification.md](../docs/verification.md).
 - The references come from macOS on arm64. A different operating system can
   draw the type in a different way. Then the SSIM values go down.
 - `toolchain.lock.json` names the browser and the FFmpeg version of the

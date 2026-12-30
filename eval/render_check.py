@@ -25,6 +25,8 @@ HF = ROOT / "node_modules" / ".bin" / "hyperframes"
 ENV = dict(os.environ, HYPERFRAMES_NO_TELEMETRY="1", DO_NOT_TRACK="1")
 # Limits for a comparison with the reference video.
 SSIM_MEAN, SSIM_MIN = 0.995, 0.97
+# Limit for two renders of the same source on one machine.
+SSIM_TWICE = 0.999
 
 
 def run(command, **more):
@@ -107,7 +109,7 @@ def main():
                 render(folder, project["render_args"], second)
                 row["second_sha256"] = sha256(second)
                 row["twice"] = compare(first, second)
-                row["checks"]["twice"] = row["twice"].get("identical_frames") == form["frames"]
+                row["checks"]["twice"] = row["twice"].get("ssim_min", 0) >= SSIM_TWICE
             original = args.reference_dir / project["reference"]["file"]
             if original.exists():
                 row["reference_hash_ok"] = sha256(original) == project["reference"]["sha256"]

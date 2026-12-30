@@ -116,15 +116,23 @@ def main():
 
     # Structure: the number of scenes, and the order of the first text of each scene.
     count_score = max(0.0, 1 - abs(len(scenes) - len(ref["scenes"])) / len(ref["scenes"]))
-    starts = []
+    starts, last = [], -1.0
     for scene in ref["scenes"]:
-        hits = [c["start"] for c in scenes if has(c["parts"], scene["texts"][0])]
-        starts.append(min(hits) if hits else None)
+        hits = sorted(c["start"] for c in scenes if has(c["parts"], scene["texts"][0]))
+        later = [h for h in hits if h > last]  # a text such as the product name can be in two scenes
+        start = (later or hits or [None])[0]
+        starts.append(start)
+        last = start if start is not None else last
     known = [s for s in starts if s is not None]
     in_order = sum(a <= b for a, b in zip(known, known[1:])) / max(1, len(known) - 1) if len(known) > 1 else 0.0
     structure_score = 0.5 * count_score + 0.5 * in_order * len(known) / len(starts)
 
-    colours = [c for c in ref["palette"] if c.lower() in source.lower()]
+    def short(colour):  # "#ffffff" can be "#fff" in the page
+        h = colour.lower().lstrip("#")
+        return "#" + h[0] + h[2] + h[4] if h[0] == h[1] and h[2] == h[3] and h[4] == h[5] else colour.lower()
+
+    low = source.lower()
+    colours = [c for c in ref["palette"] if c.lower() in low or re.search(re.escape(short(c)) + r"(?![0-9a-f])", low)]
     style_score = 0.8 * len(colours) / len(ref["palette"]) + 0.2 * (ref["font"].lower() in source.lower())
 
     key_score, key_values = None, []
