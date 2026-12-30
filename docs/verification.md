@@ -198,6 +198,22 @@ wrote its attributes to `#music`, `music.py place` kept them, and
 `hyperframes check` and the render passed. The level of the music under the
 voice was not measured.
 
+### Studio and WebMCP
+
+An agent changed `data-start` of a voice clip in the file. The clip moved in
+the open Studio timeline in less than 5 seconds, with no new page load.
+
+Studio 0.10.75 registers 12 WebMCP tools on `document.modelContext`: with the
+polyfill in normal Chrome 159, and with the native API in a test profile with
+the experimental web platform features switch. `studio_look` returned the
+project state, and `studio_seek` moved the playhead to 10 s, in the two cases.
+Claude in Chrome reached the same tools in the normal profile through its page
+script tool. No tool is for audio. The tools that change the page were not
+tested.
+
+A first test looked for `navigator.modelContext` and reported that WebMCP was
+absent. That test was wrong.
+
 ### Not verified
 
 - A real microphone, a real room, and a person who reads the lines.

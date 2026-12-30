@@ -52,27 +52,50 @@ npx hyperframes preview DIR --selection --json   # the element that you selected
 
 So you can select a clip in Studio and tell the agent "this one".
 
-## WebMCP: not usable today
+## WebMCP: works for picture and timeline, not for audio
 
-Studio has WebMCP tools in the browser. They need `navigator.modelContext`.
+Studio registers its WebMCP tools on `document.modelContext`. Do not test
+`navigator.modelContext`: it is absent, and that result misleads.
 
-| Test | Result |
+| Test (Studio 0.10.75, Chrome 159) | Result |
 |---|---|
-| Chrome 159, normal profile, Studio open | `navigator.modelContext` is absent |
-| Chrome 159 with the experimental web platform features switch | Absent |
-| Claude in Chrome on the Studio page | It can open and read the page. It finds no WebMCP tool, because the API is absent. |
+| Normal Chrome, no flag | `document.modelContext` is present from the polyfill in Studio. `getTools()` gives 12 tools. |
+| Test profile with the experimental web platform features switch | `document.modelContext` is native. `getTools()` gives the same 12 tools. |
+| `studio_look` | Works in the two cases. It returns the project, the playhead, the duration and the elements. |
+| `studio_seek` with `{time: 10}` | Works in the two cases. The playhead moved from 00:00 to 00:10. |
+| Claude in Chrome, in the normal profile with no flag | It reaches the tools through its page script tool. It listed the 12 tools and ran `studio_look` and `studio_seek`. It has no WebMCP client of its own. |
 
-The documented tool list has no audio tool. The hosted HyperFrames MCP server
-runs at HeyGen and does not open a local project.
+The 12 tools: `studio_look`, `studio_inspect`, `studio_select`, `studio_seek`,
+`studio_frame`, `studio_set_text`, `studio_set_style`, `studio_transform`,
+`studio_add_animation`, `studio_update_animation`, `studio_delete_animation`,
+`studio_add_keyframe`.
 
-For audio, an agent does not need MCP today. The command line does the work:
-`tools/voice.py`, `tools/music.py`, `hyperframes timeline`, `hyperframes
-audio`, `hyperframes beats`, and `hyperframes preview --context`.
+To call a tool from a page script, wait until the tool count stops changing,
+then give the tool object and an object of arguments:
+
+```js
+const tools = await document.modelContext.getTools();
+const seek = tools.find(t => t.name === "studio_seek");
+await document.modelContext.executeTool(seek, { time: 10 });
+```
+
+Not tested: the tools that change the page (`studio_set_text`,
+`studio_set_style`, `studio_transform`, and the animation and keyframe tools).
+
+No tool is for audio. For a voice clip or the music, an agent uses the command
+line: `tools/voice.py`, `tools/music.py`, `hyperframes timeline`, `hyperframes
+audio`, `hyperframes beats`, and `hyperframes preview --context`. Studio shows
+the result live. An agent can use `studio_seek` to put the playhead on a cue
+for you.
+
+The hosted HyperFrames MCP server runs at HeyGen and does not open a local
+project.
 
 ## If a local MCP server is necessary later
 
-Not built. The smallest useful server is a stdio server that calls the
-commands above and holds no state of its own:
+Not built. It is necessary only for audio tools in an agent that has no
+shell. The smallest useful server is a stdio server that calls the commands
+above and holds no state of its own:
 
 | Tool | Calls |
 |---|---|
