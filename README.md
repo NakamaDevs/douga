@@ -123,6 +123,10 @@ mise run film:check -- out/dns
 mise run film:render -- out/dns --output out/dns.mp4
 ```
 
+Watch the demo with a made voice (1 min 29 s): [YouTube](https://youtu.be/iw_5SPhW0_0).
+The build writes one voice cue for each line. See
+[Add a voice](styles/documentary-film/STYLE.md#add-a-voice).
+
 These tasks do not read tickets or pull requests, and they do not upload. Your own
 tool collects the facts and writes the JSON. See [pages/README.md](pages/README.md),
 [the explain film](styles/explain-film/STYLE.md), and

@@ -3,7 +3,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HERE = ROOT / "styles/documentary-film"
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(ROOT / "tests")]
 _spec = importlib.util.spec_from_file_location("documentary_build", HERE / "build.py")
 build = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(build)
@@ -168,6 +168,50 @@ class KitTest(unittest.TestCase):
         film = build.load(HERE / "films/parts-sheet/film.py")
         self.assertEqual([], film.problems())
         self.assertIn("block_pile", film.html())
+
+    def test_the_voice_tool_gets_one_cue_for_each_line(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import voice
+        film = small()
+        film.say("The address is 192.0.2.10.", spoken="The address is one nine two.")
+        film.wait(1)
+        film.say("Two words.")
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "small"
+            build.write(film, folder)
+            cues = voice.make_cues(folder)
+            self.assertEqual(["The address is one nine two.", "Two words."], [c["text"] for c in cues])
+            self.assertEqual([round(l.start + .25, 3) for l in film.lines], [c["start"] for c in cues])
+            self.assertEqual(film.lines[1].start - film.lines[0].start, cues[0]["available"])
+            self.assertIn("The address is 192.0.2.10.", (folder / "index.html").read_text())
+            build.write(film, folder)
+            self.assertEqual(cues, voice.make_cues(folder))
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
+    def test_a_line_gets_the_time_that_its_voice_needs(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import voice
+        from helpers import tone
+        silent = build.load(DEMO)
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "dns"
+            build.write(silent, folder)
+            voice.add_take(folder, "c2", tone(Path(tmp) / "long.wav", .5, 6), source="test")
+            voiced = build.load(DEMO, build.voice_seconds(folder))
+            build.write(voiced, folder)
+            cue = voice.make_cues(folder)[1]
+        self.assertGreaterEqual(cue["available"], 6)
+        self.assertLess(cue["available"], 7.5)
+        self.assertEqual(silent.lines[0], voiced.lines[0])
+        self.assertEqual([], voiced.problems())
+        self.assertEqual(silent.length, build.load(DEMO).length, "the next build without a voice is not changed")
+
+    def test_the_voice_of_the_demo_says_the_words_on_the_screen(self):
+        film = build.load(DEMO)
+        said = [l for l in film.lines if l.spoken != l.text]
+        self.assertTrue(said)
+        for line in said:
+            self.assertRegex(line.text, r"\d|\.com", "only an address or a name needs different spoken words")
 
     def test_write_makes_a_project_with_its_assets(self):
         film = small()

@@ -2,7 +2,8 @@
 
 A wide film that explains one actor of a complex system as a short documentary. The
 camera travels in one night map and follows one case from start to end. Then the film
-steps back: does it work, what are the limits, and what comes next. It has no sound.
+steps back: does it work, what are the limits, and what comes next. It has no sound. You
+can add a voice.
 
 Demo: [films/dns-resolver](films/dns-resolver), "How a web page finds its way: the DNS
 resolver", with its [facts](films/dns-resolver/FACTS.md) and its
@@ -110,6 +111,22 @@ word.
 - Time of a line: words / 3 + 0.6 s, and 2.1 s or more. `say` computes it.
 - The camera is still while a person must read a paper. The kit finds an error here.
 - Do not say what the picture shows. Say why.
+
+### Add a voice
+
+The build writes `cues.json`: one cue for each line, all in the one scene `film`. Then
+follow the `douga-voice` skill from `voice.py speak` or `voice.py record`.
+
+- The film script has the words. A new build writes `cues.json` again, so do not change
+  the text there.
+- For an address or a name, give the words that a person says: `say(text, spoken=...)`.
+  The screen keeps `text`.
+- A voice is slower than a reader. When the takes are there, build again with `--voice`:
+  each line gets the time that its take needs, and the film becomes longer. Do not use
+  `--mode retime`: it adds time to a scene, and this film has one scene.
+- After a new build, run `voice.py fit` again. It puts the voice back in the page. The
+  same words send no second request.
+- The film must stay clear with no sound.
 
 ## Honesty
 

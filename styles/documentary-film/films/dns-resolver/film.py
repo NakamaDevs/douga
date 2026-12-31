@@ -17,6 +17,7 @@ ROLES = {
 }
 NAME = "www.example.com"
 OLD, NEW = "192.0.2.10", "192.0.2.20"
+SPOKEN_NAME, SPOKEN_OLD = "w w w dot example dot com", "one nine two, dot zero, dot two, dot ten"     # for a voice
 COUNTS = (("first", -1240, -350), ("second", -1040, -350))
 GATE = (265, 345)  # the post of the barrier
 OPEN = -58  # degrees: the arm of the barrier points up
@@ -190,7 +191,7 @@ def make():
         ("Keep it for", "3,600 s = 1 hour", "blocked")], x=1090, y=310, w=740, grow_from="on:message", shown=0,
         at=f.now + 1.5)
     f.wait(1.2)
-    f.say(f"The browser asks: where is {NAME}?", hold=.5)
+    f.say(f"The browser asks: where is {NAME}?", hold=.5, spoken=f"The browser asks: where is {SPOKEN_NAME}?")
     f.end_labels()
     f.close("form")
 
@@ -237,7 +238,8 @@ def make():
     f.key("form-row1", "opacity", 1, d=.01, start=0)
     f.row("form", 2, f.now + .8)
     f.row("form", 3, f.now + 1.7)
-    f.say(f"The address is {OLD}. Keep it for one hour.", hold=.3)
+    f.say(f"The address is {OLD}. Keep it for one hour.", hold=.3,
+          spoken=f"The address is {SPOKEN_OLD}. Keep it for one hour.")
     f.end_labels()
     f.close("form", d=.4)
     f.wait(.3)

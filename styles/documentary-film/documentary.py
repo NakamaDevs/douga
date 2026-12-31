@@ -25,6 +25,8 @@ CENTER = (960, 470)
 MAP_ZOOM = .77
 MAP_BOX = (1560, 44, 1872, 194)
 WORDS_TOP = 905
+VOICE_LEAD = .25     # a voice starts when the words are on the screen
+VOICE_REST = .2      # quiet time after the voice, before the next line
 MOST_WORDS = 14
 LONGEST_SILENCE = 3
 EASES = ("linear", "inout", "sine", "out", "in", "back", "hold")
@@ -46,6 +48,7 @@ class Line(NamedTuple):
     start: float
     end: float
     text: str
+    spoken: str     # what a voice says: the text, or other words for a name or an address
 
 
 def seconds(text):
@@ -54,6 +57,8 @@ def seconds(text):
 
 
 class Documentary:
+    voice_seconds = {}       # the length of the speech for a line number; the build sets it
+
     def __init__(self, title, world, roles=None):
         self.title, self.world, self.roles = title, world, {**ROLES, **(roles or {})}
         self.now = 0.0
@@ -67,12 +72,17 @@ class Documentary:
 
     # ---- time and words
 
-    def say(self, text, hold=0.0):
-        """Show one line of narration, and move `now` to its end. Gives the start time."""
+    def say(self, text, hold=0.0, spoken=None):
+        """Show one line of narration, and move `now` to its end. Gives the start time.
+
+        `spoken` is for a voice only: write an address or a name as a person says it.
+        """
         if len(text.split()) > MOST_WORDS:
             raise FilmError(f"a line has more than {MOST_WORDS} words: '{text}'. Make two lines")
-        start, end = round(self.now, 2), round(self.now + seconds(text) + hold, 2)
-        self.lines.append(Line(start, end, text))
+        speech = self.voice_seconds.get(len(self.lines) + 1, 0)
+        needed = VOICE_LEAD + speech + VOICE_REST if speech else 0
+        start, end = round(self.now, 2), round(self.now + max(seconds(text) + hold, needed), 2)
+        self.lines.append(Line(start, end, text, spoken or text))
         self.stills.append(round(end - .3, 2))
         self.now = round(end + .12, 2)
         return start
@@ -365,6 +375,11 @@ class Documentary:
         return left, top, left + w, top + h
 
     # ---- output
+
+    def cues(self):
+        """The cue sheet for `tools/voice.py`: one cue for each line, all in the one scene."""
+        return {"cues": [{"id": f"c{n}", "scene": "film", "text": l.spoken, "lead": round(l.start + VOICE_LEAD, 2)}
+                         for n, l in enumerate(self.lines, 1)]}
 
     def data(self):
         """What the engine reads: numbers only, and no text of the film."""
