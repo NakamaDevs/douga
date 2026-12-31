@@ -26,6 +26,7 @@ MAP_ZOOM = .77
 MAP_BOX = (1560, 44, 1872, 194)
 WORDS_TOP = 905
 VOICE_LEAD = .25     # a voice starts when the words are on the screen
+VOICE_REST = .2      # quiet time after the voice, before the next line
 MOST_WORDS = 14
 LONGEST_SILENCE = 3
 EASES = ("linear", "inout", "sine", "out", "in", "back", "hold")
@@ -56,6 +57,8 @@ def seconds(text):
 
 
 class Documentary:
+    voice_seconds = {}       # the length of the speech for a line number; the build sets it
+
     def __init__(self, title, world, roles=None):
         self.title, self.world, self.roles = title, world, {**ROLES, **(roles or {})}
         self.now = 0.0
@@ -76,7 +79,9 @@ class Documentary:
         """
         if len(text.split()) > MOST_WORDS:
             raise FilmError(f"a line has more than {MOST_WORDS} words: '{text}'. Make two lines")
-        start, end = round(self.now, 2), round(self.now + seconds(text) + hold, 2)
+        speech = self.voice_seconds.get(len(self.lines) + 1, 0)
+        needed = VOICE_LEAD + speech + VOICE_REST if speech else 0
+        start, end = round(self.now, 2), round(self.now + max(seconds(text) + hold, needed), 2)
         self.lines.append(Line(start, end, text, spoken or text))
         self.stills.append(round(end - .3, 2))
         self.now = round(end + .12, 2)

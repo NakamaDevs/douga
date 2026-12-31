@@ -121,8 +121,9 @@ follow the `douga-voice` skill from `voice.py speak` or `voice.py record`.
   the text there.
 - For an address or a name, give the words that a person says: `say(text, spoken=...)`.
   The screen keeps `text`.
-- A line that is over its slot gets more time in the film script: `say(text, hold=...)`.
-  Do not use `--mode retime`: it adds time to a scene, and this film has one scene.
+- A voice is slower than a reader. When the takes are there, build again with `--voice`:
+  each line gets the time that its take needs, and the film becomes longer. Do not use
+  `--mode retime`: it adds time to a scene, and this film has one scene.
 - After a new build, run `voice.py fit` again. It puts the voice back in the page. The
   same words send no second request.
 - The film must stay clear with no sound.

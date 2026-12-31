@@ -3,7 +3,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HERE = ROOT / "styles/documentary-film"
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(ROOT / "tests")]
 _spec = importlib.util.spec_from_file_location("documentary_build", HERE / "build.py")
 build = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(build)
@@ -186,6 +186,25 @@ class KitTest(unittest.TestCase):
             self.assertIn("The address is 192.0.2.10.", (folder / "index.html").read_text())
             build.write(film, folder)
             self.assertEqual(cues, voice.make_cues(folder))
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
+    def test_a_line_gets_the_time_that_its_voice_needs(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import voice
+        from helpers import tone
+        silent = build.load(DEMO)
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "dns"
+            build.write(silent, folder)
+            voice.add_take(folder, "c2", tone(Path(tmp) / "long.wav", .5, 6), source="test")
+            voiced = build.load(DEMO, build.voice_seconds(folder))
+            build.write(voiced, folder)
+            cue = voice.make_cues(folder)[1]
+        self.assertGreaterEqual(cue["available"], 6)
+        self.assertLess(cue["available"], 7.5)
+        self.assertEqual(silent.lines[0], voiced.lines[0])
+        self.assertEqual([], voiced.problems())
+        self.assertEqual(silent.length, build.load(DEMO).length, "the next build without a voice is not changed")
 
     def test_the_voice_of_the_demo_says_the_words_on_the_screen(self):
         film = build.load(DEMO)
