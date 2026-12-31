@@ -17,3 +17,23 @@ run = "python3 eval/render_check.py"
 [tasks."render-check:twice"]
 description = "Render each example two times and compare the two renders"
 run = "python3 eval/render_check.py --twice"
+
+[tasks.page]
+description = "Build one self-contained HTML page (usage: mise run page -- <spec.json> --out <file.html>)"
+dir = "{{cwd}}"
+run = "python3 {{config_root}}/pages/build.py"
+
+[tasks.film]
+description = "Write an explain film project (usage: mise run film -- <spec.json> --out <folder>)"
+dir = "{{cwd}}"
+run = "python3 {{config_root}}/styles/explain-film/build.py"
+
+[tasks."film:check"]
+description = "Check a film project (usage: mise run film:check -- <folder>)"
+dir = "{{cwd}}"
+run = "{{config_root}}/node_modules/.bin/hyperframes check"
+
+[tasks."film:render"]
+description = "Render a film project (usage: mise run film:render -- <folder> --output <file.mp4>)"
+dir = "{{cwd}}"
+run = "{{config_root}}/node_modules/.bin/hyperframes render --fps 30 --quality high --workers 2"

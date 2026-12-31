@@ -23,6 +23,7 @@ This repository holds video styles, examples, and checks for HyperFrames.
 |---|---|
 | `skills/douga/` | The portable skill |
 | `styles/` | One folder for each look, with its rules and its scene kit |
+| `pages/` | The page builder: JSON to one HTML file |
 | `examples/` | One folder for each example: prompt, source, reference data |
 | `eval/` | The render check and the prompt check |
 | `tests/` | Tests of the checks |

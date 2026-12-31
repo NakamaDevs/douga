@@ -1,0 +1,4 @@
+{"format":"how","name":"Shelf","message":"How a saved link gets to your phone.","link":"example.com/shelf",
+"flows":[{"title":"One link, four stops.","nodes":[{"id":"web","label":"Browser"},{"id":"api","label":"Shelf server"},{"id":"db","label":"Your list"},{"id":"phone","label":"Phone"}],
+"beats":[{"from":"web","to":"api","say":"You press Save."},{"from":"api","to":"db","say":"The server adds the link to your list."},{"from":"db","to":"phone","say":"The phone reads the list and shows the link."}]}],
+"result":["Save once.","Read anywhere."],"end":"One list on each device."}

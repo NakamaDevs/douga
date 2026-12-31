@@ -12,6 +12,8 @@ with examples that you can reproduce and a skill for coding agents.
 - **A skill.** [skills/douga](skills/douga/SKILL.md) tells an agent how to make a
   new video in one of the styles. It works in Claude Code, Codex, and other
   agents that read `SKILL.md` or `AGENTS.md`.
+- **Pages.** One JSON file becomes one HTML file: a release tracker, a changelog, or
+  an explanation. See [pages](pages).
 - **Two checks.** The render check proves that the source gives the reference
   video. The prompt check scores a video that an agent made from a prompt.
 
@@ -63,6 +65,19 @@ See [docs/verification.md](docs/verification.md) for measured results.
 Give your agent the skill and a prompt in the form of an example `PROMPT.md`.
 The skill gives the work loop: brief, scenes, build, check, look at frames,
 render.
+
+## Make a page or an explain film from JSON
+
+```sh
+mise run page -- pages/demo/tracker.json --out out/tracker.html
+mise run film -- styles/explain-film/specs/release.json --out out/release
+mise run film:check -- out/release
+mise run film:render -- out/release --output out/release.mp4
+```
+
+These tasks do not read tickets or pull requests, and they do not upload. Your own
+tool collects the facts and writes the JSON. See [pages/README.md](pages/README.md)
+and [the explain film](styles/explain-film/STYLE.md).
 
 ## Licences
 

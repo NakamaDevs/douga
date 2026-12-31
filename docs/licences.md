@@ -3,6 +3,7 @@
 | Part | Licence | In this repository | Note |
 |---|---|---|---|
 | Code, prompts, skill, documents | MIT | Yes | See `LICENSE`. |
+| Hanken Grotesk font | SIL Open Font License 1.1 | Yes, `fonts/hanken-grotesk/` | `OFL.txt` is beside the file. |
 | Inter fonts | SIL Open Font License 1.1 | Yes, `fonts/inter/` | `OFL.txt` is beside the files. |
 | Atode captures and icon | MIT | Yes | Pictures of Atode with example data. |
 | HyperFrames 0.10.75 | Apache-2.0 | No, npm | Checked on 2026-12-30: `npm view hyperframes@0.10.75 license` gives `Apache-2.0`. |
