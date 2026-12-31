@@ -8,6 +8,7 @@
 | Literata font | SIL Open Font License 1.1 | Yes, `fonts/literata/` | `OFL.txt` is beside the file. The Latin file of Google Fonts, version 40, downloaded on 2026-12-30. |
 | Atode captures and icon | MIT | Yes | Pictures of Atode with example data. |
 | HyperFrames 0.10.75 | Apache-2.0 | No, npm | Checked on 2026-12-30: `npm view hyperframes@0.10.75 license` gives `Apache-2.0`. |
+| Kokoro-82M model and voices | Apache-2.0 | No, HyperFrames downloads them | The default voice. See below. |
 | GSAP 3.15.0 | Standard "No Charge" GSAP License | No, npm | Not open source. See below. |
 
 ## GSAP
@@ -45,6 +46,15 @@ licence. Read it again before you change the GSAP version.
 
 Do not commit a GSAP file to this repository.
 
+## Kokoro, the default voice
+
+Read on 2026-12-31 at <https://huggingface.co/hexgrad/Kokoro-82M>. The model card
+gives Apache-2.0, and says that the author welcomes the use of the model "in real use
+cases". `scripts/setup_voice.py` installs `kokoro-onnx` and its packages in
+`.venv-voice`, which Git ignores. One of them, `phonemizer`, is GPL-3.0 or later.
+This repository does not contain or import it: HyperFrames starts it as a separate
+program. No generated voice is in this repository.
+
 ## ElevenLabs music
 
 Read on 2026-12-30: the ElevenLabs Music Terms at
@@ -67,8 +77,8 @@ rendered video with the music is not a music file, and the terms permit it.
 The reference videos of this repository have no music.
 
 Not read: the rules for film, TV and radio, and the terms for generated
-voices. `tools/voice.py speak` makes a voice with a premade ElevenLabs voice.
-Git ignores its files (`takes/`, `voice/`), and no generated voice is in this
+voices. `tools/voice.py speak --engine elevenlabs` makes a voice with a premade
+ElevenLabs voice. Git ignores its files (`takes/`, `voice/`), and no generated voice is in this
 repository. Read the ElevenLabs terms for your plan before you publish a video
 with a generated voice.
 Its option `--align elevenlabs` sends a recording to ElevenLabs and is off by

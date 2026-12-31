@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run one command with the ElevenLabs key from 1Password.
 
-  python3 tools/keyed.py -- python3 tools/voice.py speak DIR --pay
+  python3 tools/keyed.py -- python3 tools/voice.py speak DIR --engine elevenlabs --pay
 
 This runs `op run --env-file .env.op -- COMMAND`. 1Password gives the key to
 that one command only. This script never reads the file or the key.

@@ -1,6 +1,6 @@
 ---
 name: douga-voice
-description: Add a voice to a HyperFrames video, line by line, matched to the text on screen. Use when a person wants a voiceover made with ElevenLabs, wants to narrate a video with their own voice as in dubbing, or wants to match voice clips to scenes. Gives a cue sheet, a made voice with a dry run, a recorder page for the browser, and a fit step that writes normal audio clips.
+description: Add a voice to a HyperFrames video, line by line, matched to the text on screen. Use when a person wants a voiceover, wants to narrate a video with their own voice as in dubbing, or wants to match voice clips to scenes. The made voice is Kokoro on this computer, free and with no key; ElevenLabs is optional. Gives a cue sheet, a made voice, a recorder page for the browser, and a fit step that writes normal audio clips.
 license: MIT
 ---
 
@@ -63,24 +63,43 @@ To use a file as a take (a phone recording, a voice from a different tool):
 python3 tools/voice.py add DIR c3 path/to/file.wav
 ```
 
-## 2b. Or make the voice with ElevenLabs
+## 2b. Or make the voice on this computer with Kokoro (default)
+
+Use this for each made voice, unless the person asks for ElevenLabs. It is free,
+it needs no key, and the text goes to no service.
 
 ```sh
-python3 tools/voice.py speak DIR                                   # dry run: lines and characters
-python3 tools/keyed.py -- python3 tools/voice.py speak DIR --pay   # one request for each line
+python3 scripts/setup_voice.py          # one time: packages and model
+python3 tools/voice.py speak DIR        # one take for each line
 ```
 
-- The dry run is the default and sends nothing. Show it to the person. Send
-  the paid run only after the person said yes.
-- Defaults: the premade voice George (`JBFqnCBsd6RMkjVDRZzb`), model
-  `eleven_v4`, seed 7. Options: `--voice`, `--model`, `--seed`, `--cue c3`.
-- `DIR/speech.json` is the ledger. The same text, voice, model and seed send
-  no second request. ElevenLabs output can differ each time.
-- A take that the person recorded stays chosen, and its cue gets no request.
+- Defaults: the voice `af_heart`, speed 1.0. Options: `--voice`, `--speed`,
+  `--lang`, `--cue c3`. `docs/kokoro-voice.md` gives the voices and the set-up.
+- `DIR/speech.json` is the ledger. A line that did not change is not made again.
+- A take that the person recorded stays chosen, and its cue gets no made voice.
   `--replace-recorded` makes and chooses a voice for those cues too. The
   recording stays in `takes/`.
-- Do not use a cloned voice of the account unless the person asks for it.
+- You cannot hear the result. Read the word check of `fit`, then ask the person
+  to listen.
 - Never use the macOS `say` voice for a video that a person will hear.
+
+## 2c. Or use ElevenLabs, only when the person asks
+
+ElevenLabs is an online, paid service, and it gets the text of each line. Do not
+propose it for private or customer text.
+
+```sh
+python3 tools/voice.py speak DIR --engine elevenlabs                                   # dry run: lines and characters
+python3 tools/keyed.py -- python3 tools/voice.py speak DIR --engine elevenlabs --pay   # one request for each line
+```
+
+- The dry run is the default of this engine and sends nothing. Show it to the
+  person. Send the paid run only after the person said yes.
+- Defaults: the premade voice George (`JBFqnCBsd6RMkjVDRZzb`), model
+  `eleven_v4`, seed 7. Options: `--voice`, `--model`, `--seed`, `--cue c3`.
+- The same text, voice, model and seed send no second request. ElevenLabs output
+  can differ each time.
+- Do not use a cloned voice of the account unless the person asks for it.
 - The key comes from 1Password through `tools/keyed.py`: see
   `docs/elevenlabs-key.md`. If it does not answer in 60 seconds, stop and tell
   the person to approve 1Password.
@@ -145,8 +164,9 @@ edit back (`manual edit restored`). To place a clip again from its take, use
 
 ## Rules
 
-- Recordings stay on this computer. `--align elevenlabs` is the only option
-  that sends a voice to a service, and it needs the person's agreement.
+- Recordings and Kokoro takes stay on this computer. Only `--engine elevenlabs --pay`
+  sends text to a service, and only `--align elevenlabs` sends a voice. Each needs the
+  person's agreement.
 - Never print, write or pass `ELEVENLABS_API_KEY`, and never read `.env.op`.
 - Run `npx hyperframes check DIR` before each render.
 - For music under the voice, use the `douga-music` skill.

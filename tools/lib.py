@@ -37,6 +37,12 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def voice_env(env, root=ROOT):
+    """Give HyperFrames the Python of `.venv-voice` (made by scripts/setup_voice.py), if the person did not choose one."""
+    python = Path(root) / ".venv-voice" / "bin" / "python"
+    return dict(env, HYPERFRAMES_PYTHON=str(python)) if python.exists() and not env.get("HYPERFRAMES_PYTHON") else dict(env)
+
+
 def hyperframes(*args, cwd=None):
     """Run the pinned HyperFrames CLI of this repository."""
     cli = ROOT / "node_modules" / ".bin" / "hyperframes"
@@ -44,7 +50,7 @@ def hyperframes(*args, cwd=None):
         raise SystemExit("HyperFrames is not installed. Run `npm ci` in the repository root.")
     if not shutil.which("node"):
         raise SystemExit("`node` is not on PATH. Run the command through mise (`mise exec -- python3 ...`) or put Node 24 on PATH.")
-    env = dict(os.environ, HYPERFRAMES_NO_TELEMETRY="1", DO_NOT_TRACK="1")
+    env = dict(voice_env(os.environ), HYPERFRAMES_NO_TELEMETRY="1", DO_NOT_TRACK="1")
     return subprocess.run([str(cli), *map(str, args)], capture_output=True, text=True, cwd=cwd, env=env)
 
 

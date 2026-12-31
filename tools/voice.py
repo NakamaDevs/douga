@@ -4,7 +4,8 @@
   voice.py cues   DIR      make or refresh DIR/cues.json
   voice.py record DIR      open the recorder page (this computer only)
   voice.py add    DIR CUE FILE   use an audio file as a take (a made voice, a phone recording)
-  voice.py speak  DIR      make a voice for each cue with ElevenLabs (dry run; --pay sends requests)
+  voice.py speak  DIR      make a voice for each cue on this computer with Kokoro (free, no key)
+  voice.py speak  DIR --engine elevenlabs   the same with ElevenLabs (paid: dry run; --pay sends requests)
   voice.py fit    DIR      trim, measure, and place the chosen takes
 
 Takes go in DIR/takes, fitted files go in DIR/voice. Git ignores both.
@@ -176,18 +177,32 @@ def add_take(folder, cue_id, file, offset=0.0, source=None, choose=True):
     return n
 
 
-# ---- a made voice (ElevenLabs) --------------------------------------------
+# ---- a made voice (Kokoro on this computer, or ElevenLabs) ----------------
+KOKORO_VOICE, KOKORO_SPEED = "af_heart", 1.0
 VOICE, SPEECH_MODEL, SPEECH_SEED, SPEECH_FORMAT = "JBFqnCBsd6RMkjVDRZzb", "eleven_v4", 7, "mp3_44100_128"   # George, a premade voice
+ENGINES = ("kokoro", "elevenlabs")
 
 
-def speak(folder, voice=VOICE, model=SPEECH_MODEL, seed=SPEECH_SEED, only=None, pay=False, replace_recorded=False):
-    """Make a voice for each cue and add it as a take. A request goes out only with `pay`.
+def _kokoro(text, voice, speed, lang, out):
+    """Run the local text to speech of the pinned HyperFrames. The text goes to no service."""
+    script = out.with_suffix(".txt")
+    script.write_text(text)
+    done = lib.hyperframes("tts", "--text-file", script, "--voice", voice, "--speed", speed, *(["--lang", lang] if lang else []), "--output", out, "--json")
+    if done.returncode or not out.exists():
+        reason = (done.stderr.strip() or done.stdout.strip() or "no output file")[-600:]
+        raise SystemExit(f"Stopped: Kokoro made no voice. {reason}\nTo set up the local voice, run `python3 scripts/setup_voice.py`. See docs/kokoro-voice.md.")
 
-    A take that the person recorded stays chosen, and its cue gets no request,
-    unless `replace_recorded` is set. The recording itself is never deleted.
+
+def speak(folder, engine="kokoro", voice=None, model=SPEECH_MODEL, seed=SPEECH_SEED, speed=KOKORO_SPEED, lang=None, only=None, pay=False, replace_recorded=False):
+    """Make a voice for each cue and add it as a take.
+
+    Kokoro runs on this computer and is the default. An ElevenLabs request goes
+    out only with `engine="elevenlabs"` and `pay`. A take that the person
+    recorded stays chosen, and its cue gets no made voice, unless
+    `replace_recorded` is set. The recording itself is never deleted.
     """
-    import elevenlabs
-    folder = Path(folder)
+    folder, paid = Path(folder), engine == "elevenlabs"
+    voice = voice or (VOICE if paid else KOKORO_VOICE)
     cues = [c for c in make_cues(folder) if only in (None, c["id"])]
     if not cues:
         raise SystemExit(f"No cue {only}. Run `cues` to see the cue sheet.")
@@ -196,20 +211,20 @@ def speak(folder, voice=VOICE, model=SPEECH_MODEL, seed=SPEECH_SEED, only=None, 
     path, ledger_path = folder / "takes" / "takes.json", folder / "speech.json"
     log = json.loads(path.read_text()) if path.exists() else {}
     ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else []
+    settings = dict(voice=voice, model=model, seed=seed, output_format=SPEECH_FORMAT) if paid else dict(engine=engine, voice=voice, speed=speed, lang=lang)
     rows, todo = [], []
     for cue in cues:
-        request = dict(text=cue["text"], voice=voice, model=model, seed=seed, output_format=SPEECH_FORMAT)
-        key = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
+        key = hashlib.sha256(json.dumps(dict(text=cue["text"], **settings), sort_keys=True).encode()).hexdigest()
         entry = log.get(cue["id"], dict(chosen=None, takes=[]))
         chosen = next((t for t in entry["takes"] if t["n"] == entry["chosen"]), None)
         old = next((e for e in ledger if e["request_sha256"] == key and e["cue"] == cue["id"] and (folder / e["file"]).exists()
                     and lib.sha256(folder / e["file"]) == e["sha256"]), None)
-        if chosen and chosen.get("source") != "elevenlabs" and not replace_recorded:
+        if chosen and chosen.get("source") not in ENGINES and not replace_recorded:
             state = f"skipped: your take {chosen['n']} stays chosen (--replace-recorded makes and chooses a voice)"
         elif old:
             state = f"Reused {old['file']}"
             take = next((t for t in entry["takes"] if f"takes/{cue['id']}/{t.get('file')}" == old["file"]), None)
-            if take and entry["chosen"] != take["n"] and (replace_recorded or (chosen or {}).get("source") == "elevenlabs"):
+            if take and entry["chosen"] != take["n"] and (replace_recorded or (chosen or {}).get("source") in ENGINES):
                 entry["chosen"] = take["n"]
                 path.write_text(json.dumps(log, indent=1) + "\n")
         else:
@@ -218,24 +233,33 @@ def speak(folder, voice=VOICE, model=SPEECH_MODEL, seed=SPEECH_SEED, only=None, 
         rows.append(dict(cue=cue["id"], characters=len(cue["text"]), text=cue["text"], state=state))
     lib.table(rows, ["cue", "characters", "state", "text"])
     total = sum(len(c["text"]) for c, _ in todo)
-    print(f"Voice {voice}, model {model}, seed {seed}. To make: {len(todo)} lines, {total} characters.")
+    if paid:
+        print(f"ElevenLabs voice {voice}, model {model}, seed {seed}. To make: {len(todo)} lines, {total} characters.")
+    else:
+        print(f"Kokoro voice {voice}, speed {speed:g}, on this computer. To make: {len(todo)} lines, {total} characters. Free: the text goes to no service.")
     if not todo:
         return 0
-    if not pay:
-        print("Dry run: no request was sent and no credits were used.\nTo make these lines, run the same command with --pay.")
-        return 0
-    if not os.environ.get(elevenlabs.KEY, "").strip():
-        raise elevenlabs.MissingKey(f"{elevenlabs.KEY} is not set. See docs/elevenlabs-key.md.")
-    print(f"This run spends ElevenLabs credits: {len(todo)} requests, {total} characters. No retry.")
+    if paid:
+        import elevenlabs
+        if not pay:
+            print("Dry run: no request was sent and no credits were used.\nTo make these lines, run the same command with --pay.")
+            return 0
+        if not os.environ.get(elevenlabs.KEY, "").strip():
+            raise elevenlabs.MissingKey(f"{elevenlabs.KEY} is not set. See docs/elevenlabs-key.md.")
+        print(f"This run spends ElevenLabs credits: {len(todo)} requests, {total} characters. No retry.")
     for cue, key in todo:
-        data, headers = elevenlabs.speak(cue["text"], voice, model, seed, SPEECH_FORMAT)
         with tempfile.TemporaryDirectory() as tmp:
-            file = Path(tmp) / "speech.mp3"
-            file.write_bytes(data)
-            n = add_take(folder, cue["id"], file, source="elevenlabs")
-        ledger.append(dict(created=time.strftime("%Y-%m-%d %H:%M:%S"), cue=cue["id"], text=cue["text"], characters=len(cue["text"]), voice=voice, model=model,
-                           seed=seed, output_format=SPEECH_FORMAT, request_sha256=key, request_id=next((v for k, v in headers.items() if k.lower() == "request-id"), None),
-                           file=f"takes/{cue['id']}/take-{n}.mp3", sha256=hashlib.sha256(data).hexdigest(), bytes=len(data)))
+            file, request_id = Path(tmp) / f"speech.{'mp3' if paid else 'wav'}", None
+            if paid:
+                data, headers = elevenlabs.speak(cue["text"], voice, model, seed, SPEECH_FORMAT)
+                file.write_bytes(data)
+                request_id = next((v for k, v in headers.items() if k.lower() == "request-id"), None)
+            else:
+                _kokoro(cue["text"], voice, speed, lang, file)
+            digest, size = lib.sha256(file), file.stat().st_size
+            n = add_take(folder, cue["id"], file, source=engine)
+        ledger.append(dict(created=time.strftime("%Y-%m-%d %H:%M:%S"), cue=cue["id"], text=cue["text"], characters=len(cue["text"]), engine=engine, **{k: v for k, v in settings.items() if k != "engine"},
+                           request_sha256=key, **({"request_id": request_id} if paid else {}), file=f"takes/{cue['id']}/take-{n}{file.suffix}", sha256=digest, bytes=size))
         ledger_path.write_text(json.dumps(ledger, indent=1) + "\n")          # after each line, so that a later error loses nothing
     print("Done. Run `fit` to place the lines.")
     return 0
@@ -410,11 +434,14 @@ def main(argv=None):
     s.add_argument("--offset", type=float, default=0.0, help="the time in the file at which the cue starts")
     s = sub.add_parser("speak")
     s.add_argument("dir", type=Path)
-    s.add_argument("--voice", default=VOICE, help="an ElevenLabs voice id; default: George, a premade voice")
-    s.add_argument("--model", default=SPEECH_MODEL)
-    s.add_argument("--seed", type=int, default=SPEECH_SEED)
+    s.add_argument("--engine", choices=ENGINES, default="kokoro", help="kokoro (default): on this computer, free. elevenlabs: an online paid service, it gets the text")
+    s.add_argument("--voice", help=f"a Kokoro voice (default {KOKORO_VOICE}), or an ElevenLabs voice id (default George, a premade voice)")
+    s.add_argument("--speed", type=float, help="Kokoro only: the speed of the speech (default 1.0)")
+    s.add_argument("--lang", help="Kokoro only: the language, for example es; default: from the voice")
+    s.add_argument("--model", help=f"ElevenLabs only (default {SPEECH_MODEL})")
+    s.add_argument("--seed", type=int, help=f"ElevenLabs only (default {SPEECH_SEED})")
     s.add_argument("--cue", help="make one cue only")
-    s.add_argument("--pay", action="store_true", help="send the requests; this spends ElevenLabs credits")
+    s.add_argument("--pay", action="store_true", help="ElevenLabs only: send the requests; this spends credits")
     s.add_argument("--replace-recorded", action="store_true", help="also make a voice for a cue that has a recorded take, and choose the made voice")
     sub.choices["record"].add_argument("--port", type=int, default=4173)
     sub.choices["record"].add_argument("--no-open", action="store_true")
@@ -435,8 +462,18 @@ def main(argv=None):
         add_take(a.dir, a.cue, a.file, a.offset)
     elif a.cmd == "speak":
         import elevenlabs
+        paid = a.engine == "elevenlabs"
+        wrong = [f"--{n}" for n in (("speed", "lang") if paid else ("pay", "model", "seed")) if getattr(a, n) not in (None, False)]
+        if wrong:
+            print(f"{', '.join(wrong)}: not for the engine {a.engine}. Nothing was made. "
+                  + ("Remove it, or use Kokoro." if paid else "For the paid service, add --engine elevenlabs."), file=sys.stderr)
+            return 2
         try:
-            return speak(a.dir, a.voice, a.model, a.seed, a.cue, a.pay, a.replace_recorded)
+            return speak(a.dir, a.engine, a.voice, a.model or SPEECH_MODEL, SPEECH_SEED if a.seed is None else a.seed, KOKORO_SPEED if a.speed is None else a.speed,
+                         a.lang, a.cue, a.pay, a.replace_recorded)
+        except SystemExit as error:
+            print(error, file=sys.stderr)
+            return 1
         except elevenlabs.ApiError as error:
             print(f"Stopped: {error}", file=sys.stderr)
             return 1
