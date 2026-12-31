@@ -1,0 +1,93 @@
+{
+ "model_id": "music_v2_5",
+ "seed": 1,
+ "marks": [
+  0.0,
+  4.8,
+  8.2,
+  13.6,
+  19.6,
+  26.0,
+  31.6,
+  37.0,
+  40.2
+ ],
+ "composition_plan": {
+  "chunks": [
+   {
+    "text": "[Part 1]",
+    "duration_ms": 4800,
+    "positive_styles": [
+     "warm",
+     "light piano",
+     "instrumental",
+     "no vocals"
+    ]
+   },
+   {
+    "text": "[Part 2]",
+    "duration_ms": 3400,
+    "positive_styles": [
+     "warm",
+     "light piano"
+    ]
+   },
+   {
+    "text": "[Part 3]",
+    "duration_ms": 5400,
+    "positive_styles": [
+     "warm",
+     "light piano"
+    ]
+   },
+   {
+    "text": "[Part 4]",
+    "duration_ms": 6000,
+    "positive_styles": [
+     "warm",
+     "light piano"
+    ]
+   },
+   {
+    "text": "[Part 5]",
+    "duration_ms": 6400,
+    "positive_styles": [
+     "warm",
+     "light piano"
+    ]
+   },
+   {
+    "text": "[Part 6]",
+    "duration_ms": 5600,
+    "positive_styles": [
+     "warm",
+     "light piano"
+    ]
+   },
+   {
+    "text": "[Part 7]",
+    "duration_ms": 5400,
+    "positive_styles": [
+     "warm",
+     "light piano"
+    ]
+   },
+   {
+    "text": "[Part 8]",
+    "duration_ms": 3200,
+    "positive_styles": [
+     "warm",
+     "light piano"
+    ]
+   },
+   {
+    "text": "[Part 9]",
+    "duration_ms": 4000,
+    "positive_styles": [
+     "warm",
+     "light piano"
+    ]
+   }
+  ]
+ }
+}

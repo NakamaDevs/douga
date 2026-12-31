@@ -18,8 +18,9 @@ folder that holds `index.html`.
 
 - A generation spends ElevenLabs credits. It runs only with `--pay`, and only
   after the person saw the plan and said yes.
-- The person sets `ELEVENLABS_API_KEY` in their shell. Never print it, write
-  it to a file, or put it in a command.
+- The key comes from 1Password through `tools/keyed.py`: see
+  `docs/elevenlabs-key.md`. Never print it, write it to a file, put it in a
+  command, or read `.env.op`.
 - Do not put a generated music file in a public repository. See
   `docs/licences.md`. Git ignores `music/` except the plan and the ledger.
 - Do not name an artist, a songwriter, a song, an album, a label or a
@@ -46,7 +47,7 @@ of each chunk. Show the table to the person before you generate.
 
 ```sh
 python3 tools/music.py generate DIR          # dry run: no request, no credits
-python3 tools/music.py generate DIR --pay    # one request
+python3 tools/keyed.py -- python3 tools/music.py generate DIR --pay    # one request
 ```
 
 The dry run is the default. With `--pay`, the tool says that the call spends
@@ -77,20 +78,23 @@ A positive shift cuts the start of the file. A negative shift starts the music
 later. With `music_v2_5`, the length of each chunk is always enforced, so the
 music changes with the scenes. The beats inside a chunk are not controlled.
 
-## 4. Carve under the voice
+## 4. The music goes down under the voice
 
-When the project has voice clips, make room for them in the music. Use the
-voiceover carve of HyperFrames. Do not write the automation by hand.
+When the page has voice clips, `place` and `generate` make room for them in
+the music. They run the voiceover carve of HyperFrames (the script in the
+pinned `hyperframes` package). Nothing is written by hand.
 
-- In Studio: select the music clip and use the voiceover carve control.
-- From the command line: the `carve.mjs` script of the `hyperframes-audio`
-  skill. It needs `@hyperframes/core` of the same version as the CLI.
+| Option | Result |
+|---|---|
+| none | Strength 0.25: the music goes down about 6 dB in the speech |
+| `--carve-strength 0.5` | About 12 dB in the speech |
+| `--no-carve` | No change to the music |
 
-```sh
-node <hyperframes-audio skill>/scripts/carve.mjs --comp DIR/index.html --bed music --core <folder with @hyperframes/core>
-```
+The carve also makes the music a little lower between the lines (about 3 dB
+at strength 0.25), because a part of it is a fixed filter. The measured
+numbers are in `docs/verification.md`.
 
-Run `place` again after a carve when you must: it keeps the carve attributes.
+Run `place` again after a voice clip changes. It makes the carve again.
 
 ## 5. Edit by hand, then run again
 

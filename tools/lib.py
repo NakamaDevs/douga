@@ -42,6 +42,8 @@ def hyperframes(*args, cwd=None):
     cli = ROOT / "node_modules" / ".bin" / "hyperframes"
     if not cli.exists():
         raise SystemExit("HyperFrames is not installed. Run `npm ci` in the repository root.")
+    if not shutil.which("node"):
+        raise SystemExit("`node` is not on PATH. Run the command through mise (`mise exec -- python3 ...`) or put Node 24 on PATH.")
     env = dict(os.environ, HYPERFRAMES_NO_TELEMETRY="1", DO_NOT_TRACK="1")
     return subprocess.run([str(cli), *map(str, args)], capture_output=True, text=True, cwd=cwd, env=env)
 

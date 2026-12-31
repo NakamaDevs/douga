@@ -3,7 +3,7 @@
 
   music.py plan     DIR --style "warm" --style "light piano"    write and show DIR/music/plan.json
   music.py generate DIR [--pay]                                 dry run, or one paid ElevenLabs call
-  music.py place    DIR [FILE] [--snap] [--carve]               place a track, report the beats
+  music.py place    DIR [FILE] [--snap]                         place a track, report the beats, dip under the voice
 
 A generation spends ElevenLabs credits. It runs only with --pay.
 """
@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -139,7 +140,38 @@ def best_shift(marks, beats, limit=0.15, close=0.04):
     return shift if shift and mean_distance(marks, beats, shift) <= close else 0.0
 
 
-def place(folder, file=None, snap=False, limit=0.15, volume=0.5, carve=False, force=False, marks=None, shift=None):
+CARVE = lib.ROOT / "node_modules/hyperframes/dist/skills/media-use/audio/scripts/carve.mjs"
+
+
+def carve_command(folder, strength=0.25):
+    """The command of the HyperFrames voiceover carve, or None when the page has no voice clips or no music."""
+    clips = lib.Film(folder).audio()
+    voices = sorted(i for i, c in clips.items() if c.get("kind") == "voice")
+    if "music" not in clips or not voices:
+        return None
+    cmd = ["node", str(CARVE), "--comp", str(Path(folder) / "index.html"), "--bed", "music"]
+    for voice in voices:
+        cmd += ["--voice", voice]
+    return cmd + ["--strength", f"{strength:g}"]
+
+
+def carve(folder, strength=0.25):
+    """Make room for the voice in the music. The analysis is the HyperFrames one; nothing is written by hand."""
+    cmd = carve_command(folder, strength)
+    if cmd is None:
+        return
+    if not CARVE.exists() or not shutil.which("node"):
+        print("Carve skipped: the pinned tools are missing. Run `npm ci` in the repository root, and put Node on PATH.")
+        return
+    done = lib.run(cmd)
+    if done.returncode:
+        print("Carve failed:\n" + (done.stderr or done.stdout)[-600:])
+        return
+    lines = [l for l in done.stdout.splitlines() if l.startswith(("carve", "bands", "level"))]
+    print("Carve under the voice: " + "; ".join(" ".join(l.split()) for l in lines))
+
+
+def place(folder, file=None, snap=False, limit=0.15, volume=0.5, do_carve=True, force=False, marks=None, shift=None, strength=0.25):
     folder = Path(folder)
     film = lib.Film(folder)
     if file:
@@ -178,8 +210,8 @@ def place(folder, file=None, snap=False, limit=0.15, volume=0.5, carve=False, fo
     lib.hyperframes("beats", folder)                         # the beat file that Studio shows
     if length < film.duration - 0.5:
         print(f"The track ({length:.1f} s) is shorter than the film ({film.duration:.1f} s).")
-    if carve:
-        print("Carve: run the `carve.mjs` script of the hyperframes-audio skill on index.html. See skills/douga-music/SKILL.md.")
+    if do_carve:
+        carve(folder, strength)
     return element
 
 
@@ -204,19 +236,20 @@ def main(argv=None):
         parser.add_argument("--limit", type=float, default=0.15, help="the largest shift, in seconds")
         parser.add_argument("--shift", type=float, help="shift the music start by this many seconds; positive cuts the start of the file")
         parser.add_argument("--volume", type=float, default=0.5)
-        parser.add_argument("--carve", action="store_true")
+        parser.add_argument("--no-carve", action="store_true", help="do not make room for the voice in the music")
+        parser.add_argument("--carve-strength", type=float, default=0.25, help="how much the music gives way to the voice, 0 to 1 (default 0.25)")
         parser.add_argument("--force", action="store_true", help="place the element again, also when you edited it")
     a = p.parse_args(argv)
     try:
         if a.cmd == "place":
-            place(a.dir, a.file, a.snap, a.limit, a.volume, a.carve, a.force, None, a.shift)
+            place(a.dir, a.file, a.snap, a.limit, a.volume, not a.no_carve, a.force, None, a.shift, a.carve_strength)
             return 0
         plan = plan_of(a.dir, a.style, a.mark, a.seed, a.model)
         show_plan(plan)
         if a.cmd == "generate":
             file = generate(a.dir, plan, a.pay)
             if file and not a.no_place:
-                place(a.dir, None, a.snap, a.limit, a.volume, a.carve, a.force, plan["marks"], a.shift)
+                place(a.dir, None, a.snap, a.limit, a.volume, not a.no_carve, a.force, plan["marks"], a.shift, a.carve_strength)
     except elevenlabs.ApiError as error:
         print(f"Stopped: {error}", file=sys.stderr)
         return 1

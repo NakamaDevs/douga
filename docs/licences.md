@@ -66,6 +66,9 @@ rendered video with the music is not a music file, and the terms permit it.
 The reference videos of this repository have no music.
 
 Not read: the rules for film, TV and radio, and the terms for generated
-voices. `tools/voice.py` records the person's own voice and makes no voice.
+voices. `tools/voice.py speak` makes a voice with a premade ElevenLabs voice.
+Git ignores its files (`takes/`, `voice/`), and no generated voice is in this
+repository. Read the ElevenLabs terms for your plan before you publish a video
+with a generated voice.
 Its option `--align elevenlabs` sends a recording to ElevenLabs and is off by
 default.

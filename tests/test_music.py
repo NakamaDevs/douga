@@ -41,6 +41,21 @@ class Beats(unittest.TestCase):
         self.assertEqual(music.best_shift([0.0, 5.0, 10.0], [0.24 + 0.5 * n for n in range(40)], limit=0.15), 0.0)
 
 
+class Carve(unittest.TestCase):
+    """The carve itself is the HyperFrames script. These tests cover when music.py runs it."""
+
+    def test_runs_only_when_the_page_has_voice_clips_and_music(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            film = copy_demo(tmp)
+            self.assertIsNone(music.carve_command(film))                      # no music, no voice
+            lib.Film(film).sync({"music": dict(src="music/a.mp3", start=0, duration=44.2, media_start=0, volume=0.25, track=21, kind="music")})
+            self.assertIsNone(music.carve_command(film))                      # music, no voice
+            lib.Film(film).sync({"voice-c1": dict(src="voice/c1.wav", start=0.3, duration=2, media_start=0, volume=1, track=20, kind="voice")})
+            cmd = music.carve_command(film, strength=0.4)
+            self.assertEqual(cmd[1:], [str(lib.ROOT / "node_modules/hyperframes/dist/skills/media-use/audio/scripts/carve.mjs"), "--comp", str(film / "index.html"),
+                                       "--bed", "music", "--voice", "voice-c1", "--strength", "0.4"])
+
+
 class Client(unittest.TestCase):
     def test_missing_key_makes_no_request(self):
         fake = FakeElevenLabs()

@@ -1,0 +1,38 @@
+{
+ "film": {
+  "build": "python3 styles/card-film/demo.py out/NAME",
+  "style": "card-film",
+  "duration_s": 44.2,
+  "scenes": 9,
+  "size": "1080x1080"
+ },
+ "voice": {
+  "service": "ElevenLabs text to speech",
+  "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+  "voice_name": "George (premade)",
+  "model_id": "eleven_v4",
+  "seed": 7,
+  "output_format": "mp3_44100_128",
+  "characters": 205
+ },
+ "music": {
+  "service": "ElevenLabs music",
+  "model_id": "music_v2_5",
+  "seed": 1,
+  "styles": [
+   "warm",
+   "light piano"
+  ],
+  "volume": 0.25,
+  "carve_strength": 0.25
+ },
+ "render": {
+  "fps": 30,
+  "quality": "high",
+  "workers": 2
+ },
+ "tools": {
+  "hyperframes": "0.10.75"
+ },
+ "note": "ElevenLabs output can differ each time, also with the same seed. These inputs reproduce the timing and the look, not the same audio bytes."
+}

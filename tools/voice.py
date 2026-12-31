@@ -4,17 +4,21 @@
   voice.py cues   DIR      make or refresh DIR/cues.json
   voice.py record DIR      open the recorder page (this computer only)
   voice.py add    DIR CUE FILE   use an audio file as a take (a made voice, a phone recording)
+  voice.py speak  DIR      make a voice for each cue with ElevenLabs (dry run; --pay sends requests)
   voice.py fit    DIR      trim, measure, and place the chosen takes
 
 Takes go in DIR/takes, fitted files go in DIR/voice. Git ignores both.
 """
 import argparse
 import difflib
+import hashlib
 import json
+import os
 import re
 import sys
 import tempfile
 import threading
+import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -152,7 +156,7 @@ def heard_words(wav, cue, align, language, model):
     return words, ""
 
 
-def add_take(folder, cue_id, file, offset=0.0):
+def add_take(folder, cue_id, file, offset=0.0, source=None, choose=True):
     """Use an audio file as a take. `offset` is the time in the file at which the cue starts."""
     folder = Path(folder)
     if cue_id not in {c["id"] for c in make_cues(folder)}:
@@ -164,10 +168,77 @@ def add_take(folder, cue_id, file, offset=0.0):
     name = f"take-{n}{Path(file).suffix.lower()}"
     (folder / "takes" / cue_id).mkdir(parents=True, exist_ok=True)
     (folder / "takes" / cue_id / name).write_bytes(Path(file).read_bytes())
-    entry["takes"].append(dict(n=n, offset=offset, seconds=round(lib.duration(file), 3), file=name))
-    entry["chosen"] = n
+    entry["takes"].append(dict(n=n, offset=offset, seconds=round(lib.duration(file), 3), file=name, **({"source": source} if source else {})))
+    if choose or entry["chosen"] is None:
+        entry["chosen"] = n
     path.write_text(json.dumps(log, indent=1) + "\n")
     print(f"{cue_id}: take {n} is {name}")
+    return n
+
+
+# ---- a made voice (ElevenLabs) --------------------------------------------
+VOICE, SPEECH_MODEL, SPEECH_SEED, SPEECH_FORMAT = "JBFqnCBsd6RMkjVDRZzb", "eleven_v4", 7, "mp3_44100_128"   # George, a premade voice
+
+
+def speak(folder, voice=VOICE, model=SPEECH_MODEL, seed=SPEECH_SEED, only=None, pay=False, replace_recorded=False):
+    """Make a voice for each cue and add it as a take. A request goes out only with `pay`.
+
+    A take that the person recorded stays chosen, and its cue gets no request,
+    unless `replace_recorded` is set. The recording itself is never deleted.
+    """
+    import elevenlabs
+    folder = Path(folder)
+    cues = [c for c in make_cues(folder) if only in (None, c["id"])]
+    if not cues:
+        raise SystemExit(f"No cue {only}. Run `cues` to see the cue sheet.")
+    if not (folder / "cues.json").exists():
+        (folder / "cues.json").write_text(json.dumps(dict(cues=make_cues(folder)), indent=1) + "\n")
+    path, ledger_path = folder / "takes" / "takes.json", folder / "speech.json"
+    log = json.loads(path.read_text()) if path.exists() else {}
+    ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else []
+    rows, todo = [], []
+    for cue in cues:
+        request = dict(text=cue["text"], voice=voice, model=model, seed=seed, output_format=SPEECH_FORMAT)
+        key = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
+        entry = log.get(cue["id"], dict(chosen=None, takes=[]))
+        chosen = next((t for t in entry["takes"] if t["n"] == entry["chosen"]), None)
+        old = next((e for e in ledger if e["request_sha256"] == key and e["cue"] == cue["id"] and (folder / e["file"]).exists()
+                    and lib.sha256(folder / e["file"]) == e["sha256"]), None)
+        if chosen and chosen.get("source") != "elevenlabs" and not replace_recorded:
+            state = f"skipped: your take {chosen['n']} stays chosen (--replace-recorded makes and chooses a voice)"
+        elif old:
+            state = f"Reused {old['file']}"
+            take = next((t for t in entry["takes"] if f"takes/{cue['id']}/{t.get('file')}" == old["file"]), None)
+            if take and entry["chosen"] != take["n"] and (replace_recorded or (chosen or {}).get("source") == "elevenlabs"):
+                entry["chosen"] = take["n"]
+                path.write_text(json.dumps(log, indent=1) + "\n")
+        else:
+            state = "to make"
+            todo.append((cue, key))
+        rows.append(dict(cue=cue["id"], characters=len(cue["text"]), text=cue["text"], state=state))
+    lib.table(rows, ["cue", "characters", "state", "text"])
+    total = sum(len(c["text"]) for c, _ in todo)
+    print(f"Voice {voice}, model {model}, seed {seed}. To make: {len(todo)} lines, {total} characters.")
+    if not todo:
+        return 0
+    if not pay:
+        print("Dry run: no request was sent and no credits were used.\nTo make these lines, run the same command with --pay.")
+        return 0
+    if not os.environ.get(elevenlabs.KEY, "").strip():
+        raise elevenlabs.MissingKey(f"{elevenlabs.KEY} is not set. See docs/elevenlabs-key.md.")
+    print(f"This run spends ElevenLabs credits: {len(todo)} requests, {total} characters. No retry.")
+    for cue, key in todo:
+        data, headers = elevenlabs.speak(cue["text"], voice, model, seed, SPEECH_FORMAT)
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp) / "speech.mp3"
+            file.write_bytes(data)
+            n = add_take(folder, cue["id"], file, source="elevenlabs")
+        ledger.append(dict(created=time.strftime("%Y-%m-%d %H:%M:%S"), cue=cue["id"], text=cue["text"], characters=len(cue["text"]), voice=voice, model=model,
+                           seed=seed, output_format=SPEECH_FORMAT, request_sha256=key, request_id=next((v for k, v in headers.items() if k.lower() == "request-id"), None),
+                           file=f"takes/{cue['id']}/take-{n}.mp3", sha256=hashlib.sha256(data).hexdigest(), bytes=len(data)))
+        ledger_path.write_text(json.dumps(ledger, indent=1) + "\n")          # after each line, so that a later error loses nothing
+    print("Done. Run `fit` to place the lines.")
+    return 0
 
 
 def fit(folder, mode="report", max_rate=1.15, align="local", language="en", model="base.en", force=False, level=None):
@@ -337,6 +408,14 @@ def main(argv=None):
     s.add_argument("cue")
     s.add_argument("file", type=Path)
     s.add_argument("--offset", type=float, default=0.0, help="the time in the file at which the cue starts")
+    s = sub.add_parser("speak")
+    s.add_argument("dir", type=Path)
+    s.add_argument("--voice", default=VOICE, help="an ElevenLabs voice id; default: George, a premade voice")
+    s.add_argument("--model", default=SPEECH_MODEL)
+    s.add_argument("--seed", type=int, default=SPEECH_SEED)
+    s.add_argument("--cue", help="make one cue only")
+    s.add_argument("--pay", action="store_true", help="send the requests; this spends ElevenLabs credits")
+    s.add_argument("--replace-recorded", action="store_true", help="also make a voice for a cue that has a recorded take, and choose the made voice")
     sub.choices["record"].add_argument("--port", type=int, default=4173)
     sub.choices["record"].add_argument("--no-open", action="store_true")
     f = sub.choices["fit"]
@@ -354,6 +433,13 @@ def main(argv=None):
         lib.table(cues, ["id", "scene", "start", "available", "text"])
     elif a.cmd == "add":
         add_take(a.dir, a.cue, a.file, a.offset)
+    elif a.cmd == "speak":
+        import elevenlabs
+        try:
+            return speak(a.dir, a.voice, a.model, a.seed, a.cue, a.pay, a.replace_recorded)
+        except elevenlabs.ApiError as error:
+            print(f"Stopped: {error}", file=sys.stderr)
+            return 1
     elif a.cmd == "record":
         if not (a.dir / "cues.json").exists():
             main(["cues", str(a.dir)])

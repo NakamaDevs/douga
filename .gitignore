@@ -10,6 +10,9 @@ __pycache__/
 *.webm
 .DS_Store
 REPORT.md
+# the 1Password reference file of each person; only .env.op.example is in Git
+.env
+.env.op
 # voice and music: recordings and generated audio stay out of Git
 takes/
 voice/

@@ -17,7 +17,10 @@ This repository holds video styles, examples, and checks for HyperFrames.
 - Do not publish, upload, or post a video. The owner does that.
 - Put no recording and no generated audio in Git (`takes/`, `voice/`, `music/`).
 - Do not call a paid ElevenLabs endpoint unless the owner said yes to that call.
-  Never print, write, or pass `ELEVENLABS_API_KEY`.
+  Never print, write, or pass `ELEVENLABS_API_KEY`. Never read `.env.op`. Use
+  `tools/keyed.py` for a paid command: see `docs/elevenlabs-key.md`.
+- Never use the macOS `say` voice for a video that a person will hear. Do not
+  use a cloned voice of an account unless the owner asks for it.
 - Run `python3 eval/render_check.py` before you change an example or a pin.
 
 ## Layout
@@ -26,7 +29,8 @@ This repository holds video styles, examples, and checks for HyperFrames.
 |---|---|
 | `skills/douga/` | The portable skill |
 | `skills/douga-voice/`, `skills/douga-music/` | Skills for a recorded voice and for music |
-| `tools/` | `voice.py` (cue sheet, recorder, fit), `music.py` (plan, generate, place) |
+| `tools/` | `voice.py` (cue sheet, recorder, made voice, fit), `music.py` (plan, generate, place), `keyed.py` (the key from 1Password) |
+| `recipes/` | Text inputs that reproduce a video with voice and music; `docs/recipe-voice-music.md` is the recipe |
 | `styles/` | One folder for each look, with its rules and its scene kit |
 | `pages/` | The page builder: JSON to one HTML file |
 | `examples/` | One folder for each example: prompt, source, reference data |

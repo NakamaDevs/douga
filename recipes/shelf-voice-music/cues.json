@@ -1,0 +1,76 @@
+{
+ "cues": [
+  {
+   "id": "c1",
+   "scene": "s1",
+   "text": "Five reading lists. Which book is next?",
+   "lead": 0.3,
+   "start": 0.3,
+   "available": 4.2
+  },
+  {
+   "id": "c2",
+   "scene": "s2",
+   "text": "Shelf One shelf for every book.",
+   "lead": 0.3,
+   "start": 5.1,
+   "available": 2.8
+  },
+  {
+   "id": "c3",
+   "scene": "s3",
+   "text": "See each book.",
+   "lead": 0.3,
+   "start": 8.5,
+   "available": 4.8
+  },
+  {
+   "id": "c4",
+   "scene": "s4",
+   "text": "Add a book.",
+   "lead": 0.3,
+   "start": 13.9,
+   "available": 5.4
+  },
+  {
+   "id": "c5",
+   "scene": "s5",
+   "text": "Follow your progress.",
+   "lead": 0.3,
+   "start": 19.9,
+   "available": 5.8
+  },
+  {
+   "id": "c6",
+   "scene": "s6",
+   "text": "You decide.",
+   "lead": 0.3,
+   "start": 26.3,
+   "available": 5.0
+  },
+  {
+   "id": "c7",
+   "scene": "s7",
+   "text": "Keep a list. Shelf counts it.",
+   "lead": 0.3,
+   "start": 31.9,
+   "available": 4.8
+  },
+  {
+   "id": "c8",
+   "scene": "s8",
+   "text": "Less looking. More reading.",
+   "lead": 0.3,
+   "start": 37.3,
+   "available": 2.6
+  },
+  {
+   "id": "c9",
+   "scene": "s9",
+   "text": "Shelf. Your next book.",
+   "lead": 0.3,
+   "start": 40.5,
+   "available": 3.4
+  }
+ ]
+}

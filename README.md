@@ -78,6 +78,7 @@ trim the clips. `DIR` is a project folder that holds `index.html`.
 ```sh
 python3 tools/voice.py cues DIR      # the cue sheet: one line for each scene
 python3 tools/voice.py record DIR    # the recorder page, on this computer only
+python3 tools/voice.py speak DIR     # or a made voice: dry run; --pay sends requests
 python3 tools/voice.py fit DIR       # place the takes, print the offsets
 
 python3 tools/music.py plan DIR --style "warm" --style "light piano"
@@ -94,8 +95,13 @@ python3 tools/voice.py record out/voice-try
 ```
 
 - Recordings and generated audio stay out of Git (`takes/`, `voice/`, `music/`).
-- ElevenLabs is optional. Set `ELEVENLABS_API_KEY` in your shell. A generation
-  spends credits and runs only with `--pay`.
+- ElevenLabs is optional: `voice.py speak` makes a voice for each line, and
+  `music.py generate` makes the music. A paid request goes out only with
+  `--pay`. The key stays in 1Password: `tools/keyed.py` gives it to one command
+  at a time. See [docs/elevenlabs-key.md](docs/elevenlabs-key.md).
+- [docs/recipe-voice-music.md](docs/recipe-voice-music.md) is the full recipe,
+  from a script to a finished video, with each setting.
+- The music goes down under the voice automatically.
 - [docs/studio-loop.md](docs/studio-loop.md) gives the edit loop with Studio and
   an agent.
 

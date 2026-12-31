@@ -1,6 +1,6 @@
 ---
 name: douga-voice
-description: Record a person's own voice in short pieces and place each piece on a HyperFrames video, as in dubbing. Use when a person wants to narrate a video with their voice, record line by line against the picture, or match voice clips to the text on screen. Gives a cue sheet, a recorder page for the browser, and a fit step that writes normal audio clips.
+description: Add a voice to a HyperFrames video, line by line, matched to the text on screen. Use when a person wants a voiceover made with ElevenLabs, wants to narrate a video with their own voice as in dubbing, or wants to match voice clips to scenes. Gives a cue sheet, a made voice with a dry run, a recorder page for the browser, and a fit step that writes normal audio clips.
 license: MIT
 ---
 
@@ -57,11 +57,33 @@ works on this computer only (`127.0.0.1`). Tell the person:
 
 Takes go in `DIR/takes`. Git ignores this folder. Never commit a recording.
 
-To use a file as a take (a made voice, a phone recording):
+To use a file as a take (a phone recording, a voice from a different tool):
 
 ```sh
 python3 tools/voice.py add DIR c3 path/to/file.wav
 ```
+
+## 2b. Or make the voice with ElevenLabs
+
+```sh
+python3 tools/voice.py speak DIR                                   # dry run: lines and characters
+python3 tools/keyed.py -- python3 tools/voice.py speak DIR --pay   # one request for each line
+```
+
+- The dry run is the default and sends nothing. Show it to the person. Send
+  the paid run only after the person said yes.
+- Defaults: the premade voice George (`JBFqnCBsd6RMkjVDRZzb`), model
+  `eleven_v4`, seed 7. Options: `--voice`, `--model`, `--seed`, `--cue c3`.
+- `DIR/speech.json` is the ledger. The same text, voice, model and seed send
+  no second request. ElevenLabs output can differ each time.
+- A take that the person recorded stays chosen, and its cue gets no request.
+  `--replace-recorded` makes and chooses a voice for those cues too. The
+  recording stays in `takes/`.
+- Do not use a cloned voice of the account unless the person asks for it.
+- Never use the macOS `say` voice for a video that a person will hear.
+- The key comes from 1Password through `tools/keyed.py`: see
+  `docs/elevenlabs-key.md`. If it does not answer in 60 seconds, stop and tell
+  the person to approve 1Password.
 
 ## 3. Fit
 
@@ -125,6 +147,7 @@ edit back (`manual edit restored`). To place a clip again from its take, use
 
 - Recordings stay on this computer. `--align elevenlabs` is the only option
   that sends a voice to a service, and it needs the person's agreement.
-- Never print, write or pass `ELEVENLABS_API_KEY`. The person sets it.
+- Never print, write or pass `ELEVENLABS_API_KEY`, and never read `.env.op`.
 - Run `npx hyperframes check DIR` before each render.
 - For music under the voice, use the `douga-music` skill.
+- `docs/recipe-voice-music.md` is the full recipe with each setting.

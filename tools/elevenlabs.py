@@ -9,7 +9,7 @@ import urllib.error
 import urllib.request
 import uuid
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 
 KEY = "ELEVENLABS_API_KEY"
 BASE = "ELEVENLABS_BASE_URL"
@@ -65,6 +65,12 @@ def compose(plan, model, seed, output_format=None):
     """POST /v1/music. This call spends credits. Return (audio bytes, headers)."""
     body = dict(composition_plan=plan, model_id=model, seed=seed)
     return _post("/v1/music", json.dumps(body).encode(), "application/json", dict(output_format=output_format) if output_format else None)
+
+
+def speak(text, voice, model, seed, output_format="mp3_44100_128"):
+    """POST /v1/text-to-speech/{voice}. This call spends credits. Return (audio bytes, headers)."""
+    body = dict(text=text, model_id=model, seed=seed)
+    return _post(f"/v1/text-to-speech/{quote(voice, safe='')}", json.dumps(body).encode(), "application/json", dict(output_format=output_format))
 
 
 def forced_alignment(audio, text):
