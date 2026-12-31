@@ -193,10 +193,58 @@ dry run, no key, one paid call that wrote the file and the ledger, reuse with
 no second request, HTTP 429, and HTTP 422. The key was in no output and in no
 file.
 
-The voiceover carve of HyperFrames (`carve.mjs`, `@hyperframes/core` 0.10.75)
-wrote its attributes to `#music`, `music.py place` kept them, and
-`hyperframes check` and the render passed. The level of the music under the
-voice was not measured.
+### The music under the voice
+
+`music.py place` runs the voiceover carve when the page has voice clips. It
+uses the `carve.mjs` script inside the pinned `hyperframes` package. That
+script needs no other package, so `@hyperframes/core` was not added.
+
+Measured on 2026-12-31 with `tests/e2e/measure_dip.py` on the example with the
+ElevenLabs voice and the piano track (music volume 0.25). The script exports
+the mix two times with the voice silent, with the carve and with none, and
+compares the music level. Change of the music level, in dB:
+
+| Strength | In the 9 spoken lines | In the 6 gaps | Speech against gap |
+|---|---|---|---|
+| 0.25 (default) | -5.8 (from -5.5 to -6.0) | -2.6 (from -2.0 to -3.8) | -3.2 |
+| 0.5 | -11.9 | -5.0 | -6.9 |
+| 0.8 (default of the script) | -20.2 | -7.5 | -12.7 |
+
+The music also goes down in the gaps, because a part of the carve is a fixed
+filter. Two rendered MP4 files of the same film, one with no carve and one
+with strength 0.25, agree: in five gaps the level changed by -1.9 to -2.7 dB
+(mean -2.2 dB).
+
+Not measured: how it sounds. A person must listen and choose the strength.
+
+### The made voice and the recipe
+
+`voice.py speak` and `tools/keyed.py` have unit tests against a local fake
+server and a fake `op` program: dry run, one request for each line, reuse, one
+cue, a recorded take that stays chosen, an error that stops the run, no key,
+and a stop when 1Password does not answer.
+
+Proof of `docs/recipe-voice-music.md`, on 2026-12-31: a new Claude Code session
+in its own terminal got only the repository and that page, and made the video
+in a new folder. It sent one paid voiceover run (9 requests, 205 characters,
+voice George, model `eleven_v4`, seed 7) and used the piano track that was
+there. Each step ended with exit code 0. `tests/e2e/compare_films.py` against
+the first example video gave:
+
+| Item | First video | Proof video |
+|---|---|---|
+| Film and video length | 44.2 s | 44.2 s |
+| Scenes, starts and lengths | 9 | same |
+| Text on screen and the 9 lines | | same |
+| Voice start after its cue | 0.04 s to 0.08 s | 0.04 s to 0.08 s, each within 0.01 s of the first video |
+| Clip length of each line | | within 0.01 s for 8 lines; c6 is 0.25 s longer |
+| c2 over its slot | 0.13 s | 0.13 s |
+| Music under the voice | no carve | carve, strength 0.25 |
+
+The c6 difference shows that ElevenLabs does not give the same audio each
+time with the same seed. The new session listed 11 places where the page was
+not clear. No step was wrong. The page now covers them. The session did not
+listen to the video or look at it.
 
 ### Studio and WebMCP
 
@@ -217,7 +265,8 @@ absent. That test was wrong.
 ### Not verified
 
 - A real microphone, a real room, and a person who reads the lines.
-- A real ElevenLabs call: the music quality, the real song id header, the real
-  error texts, and whether `music_v2_5` holds the chunk lengths.
+- The sound of the result: the voice, the music, and the dip, by ear.
+- Real ElevenLabs error replies, and whether `music_v2_5` holds the chunk
+  lengths. The owner made one music track by hand before this record.
 - The speed change by ear.
 - A language that is not English.

@@ -30,8 +30,11 @@ npm ci
 python3 scripts/setup.py
 ```
 
+`npm ci` prints a warning about install scripts (`esbuild`). That is expected.
+
 For the two paid steps, set up the key one time: see
-[elevenlabs-key.md](elevenlabs-key.md).
+[elevenlabs-key.md](elevenlabs-key.md). The key is set up when the file `.env.op`
+is in the root of the repository. Do not open that file.
 
 ## 1. Build the film
 
@@ -69,6 +72,9 @@ Then the paid run: 9 requests, one for each line.
 ```sh
 python3 tools/keyed.py -- python3 tools/voice.py speak out/NAME --pay
 ```
+
+A good run prints one line for each cue (`c1: take 1 is take-1.mp3`) and ends
+with "Done". The audio files go in `out/NAME/takes/`.
 
 - The defaults are the settings of the table. Options: `--voice`, `--model`,
   `--seed`, and `--cue c3` for one line.
@@ -114,6 +120,11 @@ python3 tools/music.py generate out/NAME
 python3 tools/keyed.py -- python3 tools/music.py generate out/NAME --pay --volume 0.25
 ```
 
+`place` copies the track into `out/NAME/music/` and writes
+`music/ledger.json` and `douga.audio.json`. For a soft track, it can print
+"No beats found in this file". That is not an error: the track is placed, and
+there is no beat report.
+
 `place` and `generate` also make the music go down under the voice (the
 voiceover carve of HyperFrames, strength 0.25). With this recipe the music
 goes down about 6 dB in the speech: see [verification](verification.md).
@@ -136,8 +147,13 @@ npx hyperframes check out/NAME
 npx hyperframes render out/NAME --fps 30 --quality high --workers 2 --output out/NAME.mp4
 ```
 
-The check must end with "Check passed". The video must be 44.2 s long, with
-sound.
+The check must end with "Check passed". It makes the folder
+`out/NAME/.hyperframes/`. The render writes `out/NAME.mp4`, beside the folder.
+The video must be 44.2 s long, with one video stream and one audio stream:
+
+```sh
+ffprobe -v error -show_entries stream=codec_type,duration -of csv=p=0 out/NAME.mp4
+```
 
 ## 8. Compare with a reference project
 
@@ -145,7 +161,22 @@ sound.
 python3 tests/e2e/compare_films.py out/REFERENCE out/NAME
 ```
 
-This compares the length, the scenes, the texts, and where each voice starts.
+Run this after step 7: it reads `out/NAME.mp4` too. It compares the length,
+the scenes, the texts, and where each voice starts.
+
+A good result:
+
+- The film length, the video length, the scenes and the text on screen are
+  "same".
+- Each voice starts less than 0.1 s after its cue (`ref_voice` and
+  `new_voice` against `cue_start`).
+- `length_change` can be up to some tenths of a second for a line. ElevenLabs
+  does not give the same audio each time. This is not an error if the line
+  ends before its scene does.
+
+The lengths here are the lengths of the clips. A clip is 0.09 s longer than
+the `speech` of the fit table, because it keeps a short edge before and after
+the speech.
 
 ## Do not
 
