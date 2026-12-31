@@ -169,6 +169,31 @@ class KitTest(unittest.TestCase):
         self.assertEqual([], film.problems())
         self.assertIn("block_pile", film.html())
 
+    def test_the_voice_tool_gets_one_cue_for_each_line(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import voice
+        film = small()
+        film.say("The address is 192.0.2.10.", spoken="The address is one nine two.")
+        film.wait(1)
+        film.say("Two words.")
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "small"
+            build.write(film, folder)
+            cues = voice.make_cues(folder)
+            self.assertEqual(["The address is one nine two.", "Two words."], [c["text"] for c in cues])
+            self.assertEqual([round(l.start + .25, 3) for l in film.lines], [c["start"] for c in cues])
+            self.assertEqual(film.lines[1].start - film.lines[0].start, cues[0]["available"])
+            self.assertIn("The address is 192.0.2.10.", (folder / "index.html").read_text())
+            build.write(film, folder)
+            self.assertEqual(cues, voice.make_cues(folder))
+
+    def test_the_voice_of_the_demo_says_the_words_on_the_screen(self):
+        film = build.load(DEMO)
+        said = [l for l in film.lines if l.spoken != l.text]
+        self.assertTrue(said)
+        for line in said:
+            self.assertRegex(line.text, r"\d|\.com", "only an address or a name needs different spoken words")
+
     def test_write_makes_a_project_with_its_assets(self):
         film = small()
         film.say("One line.")

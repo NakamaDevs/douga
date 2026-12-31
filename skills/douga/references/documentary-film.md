@@ -81,6 +81,10 @@ mise run film:render -- <folder> --output <file>.mp4
 ffmpeg -v error -y -i <file>.mp4 -vf "fps=1,scale=480:-1,tile=5x6" sheet%02d.png
 ```
 
+For a voice, use the `douga-voice` skill on the folder. The build writes `cues.json`. Give
+an address or a name its spoken words with `say(text, spoken=...)`, and give a long line
+more time with `hold`, not with `--mode retime`.
+
 Look at each still, and then at one frame for each 1 to 2 seconds of the MP4 file. Look at
 the full size where the text is small. The automatic check does not find:
 

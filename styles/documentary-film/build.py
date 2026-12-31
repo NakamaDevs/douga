@@ -51,6 +51,7 @@ def write(film, folder):
     for name, text in (("index.html", page),
                        ("hyperframes.json", json.dumps({"$schema": schema, "paths": paths}, indent=2) + "\n"),
                        ("meta.json", json.dumps({"id": folder.name, "name": film.title}, indent=2) + "\n"),
+                       ("cues.json", json.dumps(film.cues(), indent=1) + "\n"),
                        ("stills.json", json.dumps(sorted(film.stills)) + "\n")):
         (folder / name).write_text(text)
 
