@@ -2,6 +2,7 @@ node_modules/
 assets/
 out/
 references/
+!skills/douga/references/
 renders/
 .hyperframes/
 __pycache__/

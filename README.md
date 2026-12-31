@@ -105,7 +105,7 @@ python3 tools/voice.py record out/voice-try
 - [docs/studio-loop.md](docs/studio-loop.md) gives the edit loop with Studio and
   an agent.
 
-## Make a page or an explain film from JSON
+## Make a page, an explain film, or a documentary film
 
 ```sh
 mise run page -- pages/demo/tracker.json --out out/tracker.html
@@ -114,9 +114,19 @@ mise run film:check -- out/release
 mise run film:render -- out/release --output out/release.mp4
 ```
 
+The documentary film is a Python script with its own world. The demo explains the DNS
+resolver, with its facts and its storyboard:
+
+```sh
+mise run documentary -- styles/documentary-film/films/dns-resolver/film.py --out out/dns
+mise run film:check -- out/dns
+mise run film:render -- out/dns --output out/dns.mp4
+```
+
 These tasks do not read tickets or pull requests, and they do not upload. Your own
-tool collects the facts and writes the JSON. See [pages/README.md](pages/README.md)
-and [the explain film](styles/explain-film/STYLE.md).
+tool collects the facts and writes the JSON. See [pages/README.md](pages/README.md),
+[the explain film](styles/explain-film/STYLE.md), and
+[the documentary film](styles/documentary-film/STYLE.md).
 
 ## Licences
 
