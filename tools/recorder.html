@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>douga voice recorder</title>
+<style>
+  :root { color-scheme: dark; --bg:#101216; --panel:#191c22; --line:#2a2f38; --text:#e9ecf1; --dim:#8a93a3; --ok:#3ecf8e; --bad:#ff5d5d; --mark:#ffd24a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui, sans-serif; display:grid; grid-template-columns: 1fr 340px; height:100vh; }
+  main { display:flex; flex-direction:column; padding:16px; gap:12px; min-width:0; height:100vh; overflow:hidden; }
+  video { flex:1 1 0; min-height:0; width:100%; background:#000; border-radius:8px; object-fit:contain; }
+  #band { position:relative; flex:none; height:92px; background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  #line { position:absolute; top:0; height:100%; display:flex; align-items:center; white-space:nowrap; font-size:40px; font-weight:650; will-change:transform; }
+  #marker { position:absolute; left:25%; top:0; width:3px; height:100%; background:var(--mark); z-index:2; }
+  #slot { flex:none; height:14px; background:var(--panel); border:1px solid var(--line); border-radius:7px; overflow:hidden; }
+  #fill { height:100%; width:0; background:var(--ok); }
+  #status { display:flex; gap:16px; align-items:center; min-height:44px; }
+  #big { font-size:28px; font-weight:700; min-width:150px; }
+  #note.bad, body[data-state=over] #big { color:var(--bad); }
+  body[data-state=over] #fill { background:var(--bad); }
+  body[data-state=recording] #big, body[data-state=over] #big { animation:none; }
+  aside { background:var(--panel); border-left:1px solid var(--line); overflow:auto; padding:12px; }
+  .cue { padding:8px 10px; border-radius:6px; border:1px solid transparent; cursor:pointer; }
+  .cue.on { border-color:var(--mark); background:#20242c; }
+  .cue small { color:var(--dim); display:block; }
+  .takes { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .take { border:1px solid var(--line); border-radius:5px; padding:1px 7px; font-size:13px; color:var(--dim); }
+  .take.chosen { border-color:var(--ok); color:var(--ok); }
+  .take.long { border-color:var(--bad); color:var(--bad); }
+  kbd { background:#262b34; border:1px solid var(--line); border-radius:4px; padding:0 6px; font:13px ui-monospace, monospace; }
+  #keys { color:var(--dim); font-size:13px; display:flex; gap:14px; flex-wrap:wrap; }
+</style>
+</head>
+<body data-state="loading">
+<main>
+  <video id="video" src="/video" muted playsinline preload="auto"></video>
+  <div id="band"><div id="marker"></div><div id="line"></div></div>
+  <div id="slot"><div id="fill"></div></div>
+  <div id="status"><div id="big">Ready</div><div id="note"></div></div>
+  <div id="keys">
+    <span><kbd>R</kbd> record or stop</span><span><kbd>Space</kbd> listen with the picture</span>
+    <span><kbd>1</kbd>–<kbd>9</kbd> choose a take</span><span><kbd>↓</kbd> <kbd>Enter</kbd> next</span><span><kbd>↑</kbd> previous</span><span><kbd>Esc</kbd> stop</span>
+  </div>
+</main>
+<aside id="list"></aside>
+<script>
+const PRE = 2, AFTER = 1.5;          // seconds recorded before the cue and after the slot
+const $ = id => document.getElementById(id);
+const video = $("video"), line = $("line"), band = $("band");
+let cues = [], takes = {}, at = 0, stream = null, audio = null, run = null;
+const state = s => { document.body.dataset.state = s; };
+const post = (path, body) => fetch(path, { method: "POST", body }).then(r => r.json());
+
+async function load() {
+  const s = await (await fetch("/api/state")).json();
+  cues = s.cues; takes = s.takes;
+  const want = cues.findIndex(c => "#" + c.id === location.hash);
+  select(want < 0 ? 0 : want);
+  state("idle");
+}
+
+function draw() {
+  $("list").innerHTML = "";
+  cues.forEach((c, i) => {
+    const e = document.createElement("div");
+    e.className = "cue" + (i === at ? " on" : "");
+    const t = takes[c.id] || { takes: [] };
+    e.innerHTML = `<b>${c.id}</b> ${c.text.replace(/</g, "&lt;")}<small>starts ${c.start.toFixed(2)} s, ${c.available.toFixed(2)} s available</small>`;
+    const row = document.createElement("div"); row.className = "takes";
+    t.takes.forEach(k => {
+      const b = document.createElement("span");
+      b.className = "take" + (k.n === t.chosen ? " chosen" : "") + (k.overrun > 0.05 ? " long" : "");
+      b.textContent = `take ${k.n}` + (k.speech ? `: ${k.speech.toFixed(1)} s` : "") + (k.overrun > 0.05 ? `, ${k.overrun.toFixed(1)} s over` : "");
+      row.appendChild(b);
+    });
+    e.appendChild(row);
+    e.onclick = () => select(i);
+    $("list").appendChild(e);
+  });
+}
+
+function select(i) {
+  if (run) return;
+  at = Math.max(0, Math.min(cues.length - 1, i));
+  const c = cues[at];
+  line.textContent = c.text;
+  video.pause(); video.currentTime = c.start;
+  place(c, c.start); report(); draw();
+  const on = document.querySelector(".cue.on"); if (on) on.scrollIntoView({ block: "nearest" });
+}
+
+// The line moves from right to left. A word is at the marker when it is time to say it.
+function place(c, t) {
+  const say = Math.min(c.available, Math.max(1.2, c.text.split(/\s+/).length * 0.38));
+  const x = band.clientWidth * 0.25 - (t - c.start) * (line.scrollWidth / say);
+  line.style.transform = `translateX(${x}px)`;
+  $("fill").style.width = Math.max(0, Math.min(1, (t - c.start) / c.available)) * 100 + "%";
+}
+
+function report() {
+  const c = cues[at], t = takes[c.id], k = t && t.takes.find(x => x.n === t.chosen);
+  $("big").textContent = "Ready"; $("note").className = "";
+  if (!k) { $("note").textContent = "No take. Press R."; return; }
+  if (k.speech === undefined) { $("note").textContent = `Take ${k.n}: no speech found.`; $("note").className = "bad"; return; }
+  const over = k.overrun > 0.05;
+  $("note").textContent = `Take ${k.n}: speech ${k.speech.toFixed(2)} s, slot ${c.available.toFixed(2)} s` + (over ? `. TOO LONG by ${k.overrun.toFixed(2)} s.` : ". It fits.");
+  $("note").className = over ? "bad" : "";
+}
+
+function beep(ctx, when, hz = 880) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.value = hz; g.gain.value = 0.2; o.connect(g).connect(ctx.destination);
+  o.start(when); o.stop(when + 0.08);
+}
+
+function stop() { if (run) run.stop(); }
+
+async function record() {
+  if (run) return stop();
+  const c = cues[at];
+  $("note").textContent = "";
+  audio = audio || new AudioContext();
+  await audio.resume();
+  stream = stream || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const rec = new MediaRecorder(stream, { mimeType: "audio/webm;codecs=opus" }), parts = [];
+  const from = Math.max(0, c.start - PRE);
+  video.pause(); video.currentTime = from;
+  rec.ondataavailable = e => parts.push(e.data);
+  let t0 = 0, frame = 0, live = true, played = false;
+  run = { stop: () => { live = false; cancelAnimationFrame(frame); video.pause(); if (rec.state !== "inactive") rec.stop(); } };
+  rec.onstart = () => {
+    t0 = performance.now();
+    [1.5, 1.0, 0.5].forEach(d => beep(audio, audio.currentTime + PRE - d));      // three beeps; speak on the fourth beat
+    const tick = () => {
+      if (!live) return;
+      const t = c.start - PRE + (performance.now() - t0) / 1000;              // film time
+      if (!played && t >= from) { played = true; video.currentTime = Math.max(from, t); video.play().catch(() => {}); }
+      place(c, t);
+      const left = c.start - t;
+      $("big").textContent = left > 0 ? "In " + Math.ceil(left / 0.5) : t > c.start + c.available ? "OVER THE SLOT" : "Speak";
+      state(left > 0 ? "count" : t > c.start + c.available ? "over" : "recording");
+      if (t >= c.start + c.available + AFTER) return run.stop();
+      frame = requestAnimationFrame(tick);
+    };
+    tick();
+  };
+  rec.onstop = async () => {
+    const seconds = (performance.now() - t0) / 1000;
+    state("saving"); $("big").textContent = "Saving";
+    const r = await post(`/api/take?cue=${c.id}&offset=${PRE}&seconds=${seconds.toFixed(3)}`, new Blob(parts, { type: "audio/webm" }));
+    takes = r.takes; run = null; state("idle"); report(); draw();
+  };
+  rec.start();
+}
+
+// Play the chosen take with the picture, with the speech start on the cue, as `fit` will place it.
+async function listen() {
+  if (run) return stop();
+  const c = cues[at], t = takes[c.id], k = t && t.takes.find(x => x.n === t.chosen);
+  if (!k) return;
+  audio = audio || new AudioContext();
+  await audio.resume();
+  const sound = await audio.decodeAudioData(await (await fetch(`/take/${c.id}/${k.n}`)).arrayBuffer());
+  const lead = Math.min(1, c.start), speech = k.offset + (k.late || 0), src = audio.createBufferSource();
+  src.buffer = sound; src.connect(audio.destination);
+  video.currentTime = c.start - lead;
+  let live = true, frame = 0;
+  const t0 = performance.now(), end = c.start + Math.max(c.available, k.speech || 0) + 0.5;
+  run = { stop: () => { live = false; cancelAnimationFrame(frame); video.pause(); try { src.stop(); } catch (e) {} run = null; state("idle"); report(); } };
+  src.start(audio.currentTime + Math.max(0, lead - speech), Math.max(0, speech - lead));
+  video.play().catch(() => {}); state("listening"); $("big").textContent = "Listen";
+  const tick = () => {
+    if (!live) return;
+    const now = c.start - lead + (performance.now() - t0) / 1000;
+    place(c, now);
+    if (now >= end) return run.stop();
+    frame = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+async function choose(n) {
+  const c = cues[at], t = takes[c.id];
+  if (run || !t || !t.takes.some(k => k.n === n)) return;
+  takes = (await post(`/api/choose?cue=${c.id}&take=${n}`, "")).takes; report(); draw();
+}
+
+addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (k === "r" || k === "R") record();
+  else if (k === " ") listen();
+  else if (k === "Escape") stop();
+  else if (k === "ArrowDown" || k === "Enter" || k === "j") select(at + 1);
+  else if (k === "ArrowUp" || k === "k") select(at - 1);
+  else if (/^[1-9]$/.test(k)) choose(+k);
+  else return;
+  e.preventDefault();
+});
+load();
+</script>
+</body>
+</html>
