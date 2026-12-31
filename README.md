@@ -16,6 +16,8 @@ with examples that you can reproduce and a skill for coding agents.
   your voice line by line against the picture and places it.
   [skills/douga-music](skills/douga-music/SKILL.md) adds music that follows the
   scenes, from ElevenLabs or from a file. See [Voice and music](#voice-and-music).
+- **Pages.** One JSON file becomes one HTML file: a release tracker, a changelog, or
+  an explanation. See [pages](pages).
 - **Two checks.** The render check proves that the source gives the reference
   video. The prompt check scores a video that an agent made from a prompt.
 
@@ -96,6 +98,19 @@ python3 tools/voice.py record out/voice-try
   spends credits and runs only with `--pay`.
 - [docs/studio-loop.md](docs/studio-loop.md) gives the edit loop with Studio and
   an agent.
+
+## Make a page or an explain film from JSON
+
+```sh
+mise run page -- pages/demo/tracker.json --out out/tracker.html
+mise run film -- styles/explain-film/specs/release.json --out out/release
+mise run film:check -- out/release
+mise run film:render -- out/release --output out/release.mp4
+```
+
+These tasks do not read tickets or pull requests, and they do not upload. Your own
+tool collects the facts and writes the JSON. See [pages/README.md](pages/README.md)
+and [the explain film](styles/explain-film/STYLE.md).
 
 ## Licences
 

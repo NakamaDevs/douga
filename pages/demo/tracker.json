@@ -1,0 +1,13 @@
+{"title":"Shelf 2.0 is ready","name":"Shelf 2.0","updated":"Example data. Not a real product.",
+"intro":"Three tickets go out together. Two are live. **One needs a decision.**",
+"sections":[
+{"group":"Release","title":"The path of the release","blocks":[
+{"type":"path","title":"Save from the phone","note":"First the server, then the app.","steps":[{"text":"Server [shelf#12](https://example.com/12)","note":"Live","state":"done"},{"text":"App [shelf#13](https://example.com/13)","note":"Live","state":"done"},{"text":"Test on a real phone","note":"Ana","state":"you"}]},
+{"type":"path","title":"No more copies","steps":[{"text":"Server","state":"done"},{"text":"App","state":"done"}]}]},
+{"group":"Release","title":"What each item needs","blocks":[
+{"type":"item","title":"Save from the phone","state":"you","links":[{"text":"SHELF-10","url":"https://example.com/10"}],"facts":[["State","Live on the web."],["Left","A test on a phone."]],"ask":"Does the Share button need a new icon?"},
+{"type":"item","title":"No more copies","state":"done","facts":[["State","Live."]]}]},
+{"group":"Understand it","title":"How a saved link gets to your phone","blocks":[
+{"type":"flow","nodes":[{"id":"w","label":"Browser","state":"done"},{"id":"s","label":"Shelf server","note":"finds copies","state":"done"},{"id":"l","label":"Your list","state":"live"},{"id":"p","label":"Phone","state":"you"}],"edges":[["w","s","save"],["s","l","add"],["l","p","read"]],"caption":"The blue ball follows one link."},
+{"type":"steps","steps":[{"title":"You press Save","md":"The browser sends the link."},{"title":"The server looks for a copy","md":"- Found: the link moves to the top.\n- Not found: the link is new."},{"title":"The phone reads the list","md":"The link is there."}]},
+{"type":"video","title":"The same idea in 24 seconds","youtube":"https://example.com/video"}]}]}

@@ -14,6 +14,7 @@
     "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
   },
   "fonts": {
+    "fonts/hanken-grotesk/HankenGrotesk-latin.woff2": "1f21c6eaa0000f3329cfcfac966b43d5bebf5aa610303e33294ac31bc6f4bb59",
     "fonts/inter/Inter-Bold.ttf": "76121a34a606cc8a0e1ef5a47d2b9ba9678c41f5c852d63eb28f62069373bfad",
     "fonts/inter/Inter-Medium.ttf": "36a36ff7ac46dc2aeceac3a80a87a67e7b844b8fc936699259aac8fba9bcf734",
     "fonts/inter/Inter-Regular.ttf": "15b294b67f2f8bbc04d990023ef4aec66502b87dc9040d84abe5f896ccb693de",

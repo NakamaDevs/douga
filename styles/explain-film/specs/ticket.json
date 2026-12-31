@@ -1,0 +1,4 @@
+{"format":"ticket","name":"SHELF-12","message":"Links that we save twice.","link":"example.com/shelf/12",
+"today":{"title":"Today, a second save makes a copy.","nodes":[{"id":"u","label":"Reader"},{"id":"s","label":"Shelf server"},{"id":"l","label":"List with 2 copies"}],"beats":[{"from":"u","to":"s","say":"Save the same link again."},{"from":"s","to":"l","say":"The list gets a second copy."}]},
+"wanted":{"title":"We want one copy.","nodes":[{"id":"u","label":"Reader"},{"id":"s","label":"Shelf server"},{"id":"l","label":"List with 1 link"}],"beats":[{"from":"u","to":"s","say":"Save the same link again."},{"from":"s","to":"l","say":"The server finds it and moves it to the top."}]},
+"done_when":["A second save makes no copy.","The link moves to the top.","Old copies stay until you remove them."],"end":"One link, one place."}

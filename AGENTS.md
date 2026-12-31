@@ -28,6 +28,7 @@ This repository holds video styles, examples, and checks for HyperFrames.
 | `skills/douga-voice/`, `skills/douga-music/` | Skills for a recorded voice and for music |
 | `tools/` | `voice.py` (cue sheet, recorder, fit), `music.py` (plan, generate, place) |
 | `styles/` | One folder for each look, with its rules and its scene kit |
+| `pages/` | The page builder: JSON to one HTML file |
 | `examples/` | One folder for each example: prompt, source, reference data |
 | `eval/` | The render check and the prompt check |
 | `tests/` | Tests of the checks |
