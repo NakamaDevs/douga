@@ -6,6 +6,10 @@ python = "3"
 description = "Install the pinned tools and fill the assets folders"
 run = ["npm ci", "python3 scripts/setup.py"]
 
+[tasks."voice:setup"]
+description = "Install the local voice (Kokoro) in .venv-voice"
+run = "python3 scripts/setup_voice.py"
+
 [tasks.test]
 description = "Run the tests of the checks"
 run = "python3 -m unittest discover -s tests"

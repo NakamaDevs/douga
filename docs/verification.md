@@ -262,6 +262,20 @@ tested.
 A first test looked for `navigator.modelContext` and reported that WebMCP was
 absent. That test was wrong.
 
+### Kokoro as the default voice
+
+Run on 2026-12-31 on macOS (Apple M4 Max) with Python 3.14.7, `kokoro-onnx` 0.7.0 and
+HyperFrames 0.10.75.
+
+- `tests/test_speak.py`: 16 tests. All 16 fail on the code before this change and
+  pass now. A test makes sure that the default run sends no request to ElevenLabs, also
+  when a key is set, and that `--pay` with no `--engine elevenlabs` sends nothing.
+- `scripts/setup_voice.py` made a new `.venv-voice` and a test line in 27 s. The
+  model was in the cache of the computer, so its download was not part of this run.
+- The Shelf demo with the cue sheet of the recipe, voice `af_heart`: 9 lines in 14 s,
+  all in their slots, and the word check found no different word. A second run made no
+  line again.
+
 ### Not verified
 
 - A real microphone, a real room, and a person who reads the lines.

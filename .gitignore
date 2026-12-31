@@ -14,6 +14,8 @@ REPORT.md
 # the 1Password reference file of each person; only .env.op.example is in Git
 .env
 .env.op
+# the Python of the local voice (scripts/setup_voice.py)
+.venv-voice/
 # voice and music: recordings and generated audio stay out of Git
 takes/
 voice/

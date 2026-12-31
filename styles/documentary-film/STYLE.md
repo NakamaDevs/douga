@@ -125,7 +125,7 @@ follow the `douga-voice` skill from `voice.py speak` or `voice.py record`.
   each line gets the time that its take needs, and the film becomes longer. Do not use
   `--mode retime`: it adds time to a scene, and this film has one scene.
 - After a new build, run `voice.py fit` again. It puts the voice back in the page. The
-  same words send no second request.
+  same words are not made again.
 - The film must stay clear with no sound.
 
 ## Honesty

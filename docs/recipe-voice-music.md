@@ -7,7 +7,7 @@ inputs are in [`recipes/shelf-voice-music`](../recipes/shelf-voice-music).
 | Part | Setting |
 |---|---|
 | Film | The card-film demo: 9 scenes, 44.2 s, 1080x1080 |
-| Voice | ElevenLabs text to speech, voice `JBFqnCBsd6RMkjVDRZzb` (George, a premade voice), model `eleven_v4`, seed 7, `mp3_44100_128`. 9 lines, 205 characters |
+| Voice of the example video | ElevenLabs text to speech, voice `JBFqnCBsd6RMkjVDRZzb` (George, a premade voice), model `eleven_v4`, seed 7, `mp3_44100_128`. 9 lines, 205 characters |
 | Music | ElevenLabs music, model `music_v2_5`, seed 1, styles "warm" and "light piano", 9 chunks that follow the scenes. Volume 0.25 |
 | Render | `--fps 30 --quality high --workers 2` |
 | Tools | HyperFrames 0.10.75 |
@@ -32,7 +32,7 @@ python3 scripts/setup.py
 
 `npm ci` prints a warning about install scripts (`esbuild`). That is expected.
 
-For the two paid steps, set up the key one time: see
+The voice needs no key. For the paid steps (the music, or an ElevenLabs voice), set up the key one time: see
 [elevenlabs-key.md](elevenlabs-key.md). The key is set up when the file `.env.op`
 is in the root of the repository. Do not open that file.
 
@@ -61,31 +61,45 @@ in `cues.json`.
 
 ## 3. The voice
 
-First the dry run. It sends nothing. It must show 9 lines and 205 characters:
+Make the voice on this computer with Kokoro. It is free and needs no key. Set it
+up one time: see [kokoro-voice.md](kokoro-voice.md).
 
 ```sh
+python3 scripts/setup_voice.py
 python3 tools/voice.py speak out/NAME
+```
+
+It must show 9 lines and 205 characters. A good run prints one line for each cue
+(`c1: take 1 is take-1.wav`) and ends with "Done". The audio files go in
+`out/NAME/takes/`, and `out/NAME/speech.json` records each line. A line that did not
+change is not made again.
+
+### Only to reproduce the example video: ElevenLabs
+
+The voice of the example video "Shelf" came from ElevenLabs. To get that voice,
+do this in place of the Kokoro run. First the dry run. It sends nothing. It must
+show 9 lines and 205 characters:
+
+```sh
+python3 tools/voice.py speak out/NAME --engine elevenlabs
 ```
 
 Then the paid run: 9 requests, one for each line.
 
 ```sh
-python3 tools/keyed.py -- python3 tools/voice.py speak out/NAME --pay
+python3 tools/keyed.py -- python3 tools/voice.py speak out/NAME --engine elevenlabs --pay
 ```
-
-A good run prints one line for each cue (`c1: take 1 is take-1.mp3`) and ends
-with "Done". The audio files go in `out/NAME/takes/`.
 
 - The defaults are the settings of the table. Options: `--voice`, `--model`,
   `--seed`, and `--cue c3` for one line.
-- `out/NAME/speech.json` records each line: text, voice, model, seed, and the
-  hash of the file. The same input sends no second request.
+- The same input sends no second request.
 - If a request fails, the run stops. Run the same command again: it makes only
   the lines that are missing.
-- A take that a person recorded stays chosen and gets no request. Only
-  `--replace-recorded` changes that.
 - Use a premade voice. Do not use a cloned voice of the account unless the
   person asks for it.
+
+For each engine: a take that a person recorded stays chosen and gets no made voice.
+Only `--replace-recorded` changes that.
 
 To record your own voice as an alternative, use `voice.py record`: see
 [skills/douga-voice](../skills/douga-voice/SKILL.md).
@@ -97,8 +111,8 @@ python3 tools/voice.py fit out/NAME
 ```
 
 Read the table. `offset` is where the speech started against the cue; the fit
-removes it. In this recipe, c2 is about 0.1 s to 0.3 s over its slot
-("over the slot"). That is accepted here: the slot ends 0.3 s before the scene
+removes it. With Kokoro, all nine lines fit. With the ElevenLabs
+voice, c2 is about 0.1 s to 0.3 s over its slot ("over the slot"). That is accepted here: the slot ends 0.3 s before the scene
 ends, and the line ends before the scene does. For a larger overrun, see
 "When a take is too long" in the voice skill.
 

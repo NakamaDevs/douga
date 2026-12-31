@@ -16,6 +16,9 @@ This repository holds video styles, examples, and checks for HyperFrames.
 - Write all text in English, in Simplified Technical English.
 - Do not publish, upload, or post a video. The owner does that.
 - Put no recording and no generated audio in Git (`takes/`, `voice/`, `music/`).
+- For a made voice, use Kokoro on this computer: `tools/voice.py speak`. It is the
+  default. Do not use ElevenLabs for a voice unless the owner asks for it. See
+  `docs/kokoro-voice.md`.
 - Do not call a paid ElevenLabs endpoint unless the owner said yes to that call.
   Never print, write, or pass `ELEVENLABS_API_KEY`. Never read `.env.op`. Use
   `tools/keyed.py` for a paid command: see `docs/elevenlabs-key.md`.

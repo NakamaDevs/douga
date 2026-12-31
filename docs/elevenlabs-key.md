@@ -1,5 +1,8 @@
 # The ElevenLabs key
 
+You need this page only for ElevenLabs. The default voice is Kokoro. It runs on your
+computer and needs no key: see [kokoro-voice.md](kokoro-voice.md).
+
 The rule: the key is never in the repository, in a file, in a log, in a
 message, or in a command line. 1Password holds it and gives it to one command
 at a time.
@@ -24,7 +27,7 @@ a reference names your vault and your item. Only `.env.op.example` is in Git.
 ## Run a paid command
 
 ```sh
-python3 tools/keyed.py -- python3 tools/voice.py speak DIR --pay
+python3 tools/keyed.py -- python3 tools/voice.py speak DIR --engine elevenlabs --pay
 python3 tools/keyed.py -- python3 tools/music.py generate DIR --pay
 ```
 
