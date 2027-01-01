@@ -1,10 +1,27 @@
 [tools]
 node = "24.18.0"
 python = "3"
+uv = "0.12.5"
 
 [tasks.setup]
 description = "Install the pinned tools and fill the assets folders"
 run = ["npm ci", "python3 scripts/setup.py"]
+
+[tasks."setup:voices"]
+description = "Install all voice engines of this computer and download their models (about 6 GB)"
+run = "python3 scripts/setup_voices.py all"
+
+[tasks."setup:voice:kokoro"]
+description = "Install the Kokoro voice engine for English (about 340 MB)"
+run = "python3 scripts/setup_voices.py kokoro"
+
+[tasks."setup:voice:piper"]
+description = "Install the Piper voice engine and two voices for Spanish, Mexico (about 180 MB)"
+run = "python3 scripts/setup_voices.py piper"
+
+[tasks."setup:voice:chatterbox"]
+description = "Install the Chatterbox voice engine for Spanish, Latin America (about 5 GB)"
+run = "python3 scripts/setup_voices.py chatterbox"
 
 [tasks.test]
 description = "Run the tests of the checks"

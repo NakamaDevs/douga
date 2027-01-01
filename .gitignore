@@ -1,6 +1,8 @@
 node_modules/
 assets/
 out/
+# voice engines and their environments: `mise run setup:voices` makes them
+.voices/
 references/
 renders/
 .hyperframes/

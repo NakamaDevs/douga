@@ -95,6 +95,9 @@ python3 tools/voice.py record out/voice-try
 ```
 
 - Recordings and generated audio stay out of Git (`takes/`, `voice/`, `music/`).
+- A voice can run on this computer, without a key: `tools/local_voice.py`
+  (Kokoro for English, Chatterbox for Spanish). Install the engines with
+  `mise run setup:voices`. See [docs/local-voices.md](docs/local-voices.md).
 - ElevenLabs is optional: `voice.py speak` makes a voice for each line, and
   `music.py generate` makes the music. A paid request goes out only with
   `--pay`. The key stays in 1Password: `tools/keyed.py` gives it to one command
